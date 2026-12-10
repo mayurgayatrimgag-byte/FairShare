@@ -92,6 +92,7 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .wpts{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}.wpts li{display:grid;grid-template-columns:28px 1fr;gap:10px;color:var(--mute);font-size:15px;line-height:1.4}
 .wpts li b{color:var(--ink);display:block;font-size:16px}.wpts .wi{width:28px;height:28px;border-radius:50%;background:var(--tint2);color:var(--lt);display:grid;place-items:center;font:800 14px "Inter Tight"}
 .welcome .card{margin:12px 0}.welcome h2{margin:0 0 6px;font-size:20px}.wtip{font-size:14px;color:var(--mute);margin:8px 0 0}
+.wsteps{margin:10px 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.45}.wsteps b{color:var(--ink)}
 .wmore{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -925,7 +926,7 @@ async function makeLinkCode(){try{await sbInit();const r=await sb.rpc('new_link_
   catch(e){toast(/new_link_code/.test(String(e&&e.message))?'Device linking isn’t set up on the server yet. Ask the trip owner to run devices.sql.':errMsg(e))}}
 function linkBox(){const c=linkCode&&linkCode.exp>Date.now()?linkCode.c:null;
   return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0"><b>Use Fair Share on another device</b></p><p class="mute" style="margin:4px 0 8px">Same you on your phone and laptop. Get a one-time code here, then on the other device open Fair Share or the invite link and tap "Already joined on another device?".</p>
-   ${c?`<div class="code">${esc(c.slice(0,5))}-${esc(c.slice(5))}</div><p class="mute" style="text-align:center;margin:4px 0 0">Works once, for 10 minutes. Don't share it: it lets a device act as you.</p>`:`<button class="btn small ghost" style="width:100%" data-mklink>Get a link code</button>`}</div>`}
+   ${c?`<div class="code">${esc(c.slice(0,5))}-${esc(c.slice(5))}</div><p class="mute" style="text-align:center;margin:4px 0 0">Works once, for 10 minutes. Don't share it: it lets a device act as you.</p>`:`<button class="btn small ghost" style="width:100%" data-mklink>Get a link code</button>`}${linkForm('gLink').replace('Already joined on another device?','Got a code from your other device?')}</div>`}
 function linkForm(id){return `<details class="pcat wlink"><summary>Already joined on another device?</summary><p class="mute" style="margin:6px 0">On the device you already use, open the trip, go to Group and tap "Get a link code". Then type the code here.</p>
   <form data-linkf="${id}" autocomplete="off"><label for="${id}">Link code</label><div class="row2"><input id="${id}" placeholder="e.g. 7F3A9-C21B4" autocapitalize="characters" autocomplete="off" maxlength="14"><button class="btn small">Link</button></div></form></details>`}
 async function linkDevice(code){code=(code||'').replace(/[^0-9a-z]/gi,'').toUpperCase();if(code.length<10)return toast('Enter the 10-character code from your other device');
@@ -961,6 +962,7 @@ async function joinTrip(nm,cd){const name=(nm??$('myN').value).trim(),code=(cd??
     D.sample=false;D.welcomed=true;closeWelcome();await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'))}catch(e){toast(errMsg(e))}}
 const ONLINE_OK=IN_APP||(/^https?:$/.test(location.protocol)&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname));
 const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let wMode='new';
 function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.logo svg').outerHTML;
   let tip='';
   if(!IN_APP&&IS_ANDROID)tip=`<div class="card"><p style="margin:0"><b>On Android?</b> The Fair Share app works best.</p><div class="ebtns">${code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end">Open in app</a>`:''}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="wtip">Or join right here in the browser.</p></div>`;
@@ -970,18 +972,25 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
    <ul class="wpts"><li><span class="wi">1</span><span><b>Budgets stay private</b>Everyone adds what they can spend on their own phone. Nobody sees anyone else's number.</span></li>
    <li><span class="wi">2</span><span><b>No awkward thumbs-up</b>The app tells the group if the plan fits everyone, and suggests cheaper swaps if it doesn't.</span></li>
    <li><span class="wi">3</span><span><b>Split and settle</b>Track who paid for what and settle up with UPI after the trip.</span></li></ul>
-   <div class="card"><h2>${code?'You’re invited':'Join your friends’ trip'}</h2><form id="wJoin" autocomplete="off">
+   <div class="card"><h2>${code?'You’re invited':'Join your friends’ trip'}</h2>
+    <p style="margin:0 0 8px">Have you already joined this trip on another phone or laptop?</p>
+    <div class="seg" role="group" aria-label="Joined before?"><button type="button" data-wmode="new" aria-pressed="${wMode==='new'}">No, I'm new</button><button type="button" data-wmode="link" aria-pressed="${wMode==='link'}">Yes, on another device</button></div>
+    ${wMode==='link'?`<ol class="wsteps"><li>On the device you already use, open Fair Share and the trip.</li><li>Go to the <b>Group</b> tab and tap <b>Get a link code</b>.</li><li>Type the code here. You'll be the same person, with the same name and budget.</li></ol>
+     <form data-linkf="wLink" autocomplete="off"><label for="wLink">Link code</label><div class="row2"><input id="wLink" placeholder="e.g. 7F3A9-C21B4" autocapitalize="characters" autocomplete="off" maxlength="14"><button class="btn small">Link</button></div></form>
+     <p class="wtip">Don't see "Get a link code" on your phone? Update the Fair Share app there first.</p>`
+    :`<form id="wJoin" autocomplete="off">
     <label for="wName">Your name</label><input id="wName" maxlength="40" value="${esc(D.myName||'')}" placeholder="What friends call you" autocomplete="given-name">
     <label for="wCode">Trip code</label><input id="wCode" value="${esc(code)}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off" autocomplete="off">
     <button class="btn" style="margin-top:12px;width:100%">Join trip</button></form>
-    <p class="wtip">The trip code is in the invite your friend sent you.</p>${linkForm('wLink')}</div>
+    <p class="wtip">The trip code is in the invite your friend sent you.</p>`}</div>
    ${tip}
    <div class="wmore"><button class="btn ghost" data-wnew>Start my own trip</button><button class="btn ghost" data-wlook>Look around with a sample trip</button></div></div>`;
   $('welcome').classList.remove('hide');document.body.style.overflow='hidden';
   setTimeout(()=>{const f=$(D.myName?(code?'wName':'wCode'):'wName');if(f&&!code)f.focus()},60)}
 function closeWelcome(){$('welcome').classList.add('hide');document.body.style.overflow=''}
 $('welcome').addEventListener('submit',e=>{e.preventDefault();joinTrip($('wName').value,$('wCode').value)});
-$('welcome').addEventListener('click',e=>{const t=e.target.closest('[data-wnew],[data-wlook]');if(!t)return;D.welcomed=true;joinPrefill='';history.replaceState(null,'',location.pathname);closeWelcome();
+$('welcome').addEventListener('click',e=>{const m=e.target.closest('[data-wmode]');if(m){const nm=$('wName')&&$('wName').value;if(nm)D.myName=nm;wMode=m.dataset.wmode;openWelcome();const f=$(wMode==='link'?'wLink':'wName');if(f)f.focus();return}
+  const t=e.target.closest('[data-wnew],[data-wlook]');if(!t)return;D.welcomed=true;joinPrefill='';history.replaceState(null,'',location.pathname);closeWelcome();
   if(t.dataset.wnew!=null){const tr=blankTrip();D.trips.push(tr);D.sample=false;openTrip(tr)}else{save();render()}});
 function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();if(ONLINE_OK){setTimeout(openWelcome,50);return}setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
 hashJoin();if(!joinPrefill&&ONLINE_OK&&D.sample&&!D.welcomed)setTimeout(openWelcome,50);addEventListener('hashchange',hashJoin);
