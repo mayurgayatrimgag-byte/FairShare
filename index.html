@@ -80,6 +80,12 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .plegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:10px;vertical-align:-1px}
 .psum{display:flex;justify-content:space-between;padding:8px 0 0;color:var(--mute);font-size:14px}.psum b{color:var(--ink)}
 .pcat{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.pcat summary{cursor:pointer;color:var(--lt);font-weight:600;min-height:32px}
+.upitog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 0 10px;border-bottom:1px solid var(--line)}.upitog>span{display:flex;flex-direction:column;gap:2px}.upitog .mute{font-size:13px}
+.sw{flex:none;width:52px;height:32px;min-height:0;padding:0;border-radius:99px;border:1px solid var(--line2);background:var(--card2);position:relative;cursor:pointer}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:left .15s}
+.sw[aria-checked=true]{background:var(--lime);border-color:var(--lime)}.sw[aria-checked=true] i{left:23px;background:var(--lime-ink)}
+.upiapps{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.upiapps .btn{flex:1 1 30%;min-width:0;padding:0 8px}
+.upif{padding:8px 0;border-bottom:1px solid var(--line)}.upif p{margin:4px 0 0}.row2{display:flex;gap:8px}.row2 .btn{flex:none}
+.linkbtn{background:none;border:0;padding:0;color:var(--lt);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lt)}
@@ -338,7 +344,7 @@ function sampleTrip(){const all={p1:1,p2:1,p3:1,p4:1};return{id:uid(),name:'Beac
 function normExp(x){if(x.payers)return x;
   return{id:x.id||uid(),kind:x.settle?'settle':x.cover?'cover':'exp',w:x.w,cat:'Other',date:'',oa:x.a,ocur:null,rate:1,payers:{[x.p]:x.a},split:{type:x.settle||x.cover?'exact':'equal',parts:Object.fromEntries((x.sp||[]).map(i=>[i,x.settle||x.cover?x.a:1]))},items:[],status:'ok',t:x.t||Date.now()}}
 function normTrip(t){t.id=t.id||uid();t.from=t.from||'';t.to=t.to||'';t.nights=t.nights||3;t.cur=t.cur||'$';t.cover=t.cover||null;
-  t.people=(t.people||[]).map(p=>({id:p.id||uid(),n:p.n,b:p.b??null,st:p.st||null,role:p.role||'member',sub:p.sub||'',dep:!!p.dep}));
+  t.people=(t.people||[]).map(p=>({id:p.id||uid(),n:p.n,b:p.b??null,st:p.st||null,role:p.role||'member',sub:p.sub||'',dep:!!p.dep,upi:p.upi||''}));
   t.exp=(t.exp||[]).map(normExp);t.notes=t.notes||[];t.polls=t.polls||[];t.cats=t.cats||[];if(t.name==null)t.name='';return t}
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(D&&D.cats)D={v:2,friends:[],trips:[D],cur:null,sample:true};
@@ -552,6 +558,33 @@ function expLine(x){
   const ids=Object.keys(owed(x));
   return `${esc(payers)} paid · split ${SPLITN[x.split.type]}${x.split.type==='equal'&&ids.length!==S.people.length?' between '+esc(ids.map(pname).join(', ')):''}`;
 }
+const UPI_APPS=[['gpay','Google Pay','com.google.android.apps.nbu.paisa.user','gpay://upi/pay'],['phonepe','PhonePe','com.phonepe.app','phonepe://pay'],['paytm','Paytm','net.one97.paytm','paytmmp://pay'],['cred','CRED','com.dreamplug.androidapp','credpay://upi/pay'],['any','Other UPI app','','upi://pay']];
+const UPI_RE=/^[a-z0-9.\-_]{2,256}@[a-z][a-z0-9.\-]{1,63}$/i;let upiEdit=null;
+function upiParams(to,a){return `pa=${encodeURIComponent(to.upi)}&pn=${encodeURIComponent(to.n)}&am=${a.toFixed(2)}&cu=INR&tn=${encodeURIComponent(('Fair Share '+(S.name||'trip')).slice(0,50))}`}
+function upiHref(app,to,a){const q=upiParams(to,a),[k,,pkg,ios]=app;
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return ios+'?'+q;
+  return pkg?`intent://pay?${q}#Intent;scheme=upi;package=${pkg};end`:'upi://pay?'+q}
+function settleCard(st){
+  const inr=S.cur==='₹'||S.cur==='INR',on=inr&&D.upiOn;
+  const tog=inr?`<div class="upitog"><span><b>Pay with UPI</b><span class="mute">Google Pay, PhonePe, Paytm, CRED or any UPI app</span></span><button class="sw" role="switch" aria-checked="${!!on}" data-upion aria-label="Pay with UPI"><i></i></button></div>`:'';
+  let mine='';
+  if(on){const meP=ON()?S.people.find(p=>p.id===me):null;
+    if(ON()&&meP)mine=upiField(meP,'Your UPI ID, so friends can pay you');
+    else if(!ON())mine=`<details class="pcat" ${upiEdit?'open':''}><summary>UPI IDs</summary>${S.people.map(p=>upiField(p,p.n+"'s UPI ID")).join('')}</details>`}
+  const rows=st.map(([f,t,a])=>{const to=S.people.find(p=>p.id===t)||{n:pname(t)};
+    let pay='';
+    if(on){pay=to.upi?`<div class="upiapps">${UPI_APPS.map(ap=>`<a class="btn small ghost" href="${esc(upiHref(ap,to,a))}" data-upigo>${ap[1]}</a>`).join('')}</div><p class="mute" style="margin:4px 0 0">Pays ${esc(to.upi)} · <button class="linkbtn" data-copy="${esc(to.upi)}">Copy UPI ID</button>. Come back and tap Mark paid when it's done.</p>`
+      :`<p class="mute" style="margin:4px 0 0">${esc(to.n)} hasn't added a UPI ID yet.${ON()?` Ask them to add it here on the Spent tab.`:''}</p>`}
+    return `<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button>${pay?`<div style="grid-column:1/-1">${pay}</div>`:''}</div>`}).join('');
+  return `<div class="card">${tog}${mine}${st.length?rows:'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.${on?' Payments happen in your UPI app. Fair Share never sees your bank details.':''}</p></div>`}
+function upiField(p,label){const can=ON()?p.id===me:true;
+  return `<div class="upif"><label for="upi-${esc(p.id)}">${esc(label)}</label>${can?`<div class="row2"><input id="upi-${esc(p.id)}" data-upiin="${esc(p.id)}" value="${esc(p.upi||(ON()?D.myUpi:(D.upiBook||{})[(p.n||'').toLowerCase()])||'')}" placeholder="name@okhdfc" autocapitalize="off" autocomplete="off" inputmode="email"><button class="btn small" data-upisave="${esc(p.id)}">Save</button></div>`:`<p>${esc(p.upi||'Not added')}</p>`}</div>`}
+async function saveUpi(pid){const el=document.querySelector(`[data-upiin="${CSS.escape(pid)}"]`);if(!el)return;const v=el.value.trim();
+  if(v&&!UPI_RE.test(v))return toast('That doesn’t look like a UPI ID. It should look like name@bank.');
+  const p=S.people.find(x=>x.id===pid);if(!p)return;p.upi=v;upiEdit=pid;if(!ON()&&p.n)D.upiBook=Object.assign(D.upiBook||{},{[p.n.toLowerCase()]:v});
+  if(ON()){if(pid!==me)return toast('Only they can set their own UPI ID.');D.myUpi=v;
+    try{await sbInit();const r=await sb.from('members').update({upi:v}).eq('trip_id',S.remote.id).eq('user_id',me);if(r.error)throw r.error;toast('UPI ID saved')}catch(e){toast(/upi/.test(String(e&&e.message))?'UPI isn’t set up on the server yet. Ask the trip owner to run upi.sql.':errMsg(e))}return pullNow()}
+  toast('UPI ID saved');render()}
 const PIE={dark:['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'],light:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647']};
 let pieSel=null;
 function pieCard(grp,total,plan,byCat){
@@ -591,7 +624,7 @@ function renderSpent(){
   const main=S.exp.filter(x=>x.kind==='exp'||x.kind==='refund'||x.kind==='cover').slice().reverse();
   const pers=S.exp.filter(x=>x.kind==='personal').slice().reverse(),hist=S.exp.filter(x=>x.kind==='settle').slice().reverse();
   $('sBody').innerHTML=`${pend.length?`<h2>Needs approval</h2><p class="mute">These were edited or disputed. They don't count until someone taps OK.</p><div class="card">${list(pend)}</div>`:''}
-  <h2>Settle up</h2><div class="card">${st.length?st.map(([f,t,a])=>`<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button></div>`).join(''):'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.</p></div>
+  <h2>Settle up</h2>${settleCard(st)}
   <h2>Balances</h2><div class="card">${S.people.map(p=>{const v=b[p.id];return `<div class="bal"><span>${esc(p.n)}</span>${Math.abs(v)<0.005?'<span class="mute">square</span>':v>0?`<span class="pos">gets back ${money2(v)}</span>`:`<span class="neg">owes ${money2(-v)}</span>`}</div>`}).join('')}</div>
   <h2>Expenses</h2><p class="mute">Tap one to edit, dispute or delete it.</p><div class="card">${list(main.filter(x=>x.status==='ok'))}</div>
   <h2>Personal expenses</h2><div class="card">${list(pers)}</div>
@@ -720,6 +753,9 @@ function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
+  if(t=q('[data-upion]')){D.upiOn=!D.upiOn;return render()}
+  if(t=q('[data-upisave]'))return saveUpi(t.dataset.upisave);
+  if(t=q('[data-copy]')){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('UPI ID copied'),()=>toast(v));return}
   if(t=q('[data-invph]')){D.invPhone=t.dataset.invph;return render()}
   if(t=q('[data-pie]')){const id=t.dataset.pie;pieSel=pieSel===id?null:id;return renderSpent()}
   if(t=q('[data-addopt]')){const i=+t.dataset.addopt;S.cats[i].o.push(['',0]);S.cats[i].s=S.cats[i].o.length-1;editing=i;focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
@@ -818,7 +854,7 @@ async function pull(t){const id=t.remote.id;
     sb.from('messages').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(200)]);
   for(const r of rs)if(r.error)throw r.error;const[tr,mem,ex,pl,ms]=rs.map(r=>r.data);
   t.name=tr.name;t.from=tr.date_from||'';t.to=tr.date_to||'';t.nights=tr.nights;t.cur=tr.currency;if(Array.isArray(tr.plan)&&tr.plan.length)t.cats=tr.plan;t.cover=tr.cover_url||null;t.remote.code=tr.invite_code;
-  t.people=mem.map(m=>({id:m.user_id,n:m.name,b:m.has_budget?0:null,st:m.status,role:m.role,sub:m.subgroup,dep:m.deposit_paid,consent:m.pool_consent}));
+  t.people=mem.map(m=>({id:m.user_id,n:m.name,b:m.has_budget?0:null,st:m.status,role:m.role,sub:m.subgroup,dep:m.deposit_paid,consent:m.pool_consent,upi:m.upi||''}));
   t.exp=ex.map(r=>({...normExp(r.data),id:r.id,kind:r.kind,status:r.status}));
   t.polls=pl.map(p=>({id:p.id,q:p.question,opts:(p.options||[]).map(o=>({id:o.id,t:o.t,v:Object.fromEntries((p.votes||[]).filter(v=>v.option_id===o.id).map(v=>[v.user_id,v.answer]))}))}));
   t.notes=ms.filter(m=>m.is_announcement).reverse().map(m=>({id:m.id,t:m.body,ts:Date.parse(m.created_at),by:m.user_id}));
