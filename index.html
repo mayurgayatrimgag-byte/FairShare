@@ -94,6 +94,10 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .welcome .card{margin:12px 0}.welcome h2{margin:0 0 6px;font-size:20px}.wtip{font-size:14px;color:var(--mute);margin:8px 0 0}
 .wsteps{margin:10px 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.45}.wsteps b{color:var(--ink)}
 .wmore{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ditem,.dadd{display:grid;grid-template-columns:108px minmax(0,1fr) 74px 40px;gap:6px;align-items:center;margin-top:8px}.ditem input,.dadd input{min-height:44px;padding:0 6px;font-size:15px}.dadd .btn{min-height:44px;padding:0}
+.ditem .x{min-height:44px}
+.save .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.save .big{font:800 24px "Inter Tight";color:var(--ink)}.nudge{background:var(--tint2);border:1px solid var(--fixb);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.scanbtn{position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}#addRow{margin-top:0}#addRow .btn{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lt)}
@@ -237,6 +241,11 @@ a.btn{text-decoration:none;text-align:center}
       <div id="cats"></div>
     </section>
 
+    <section id="v-days" class="hide">
+      <h2>Day by day</h2>
+      <p class="mute">Plan each day. Activity costs are per person and add up into <b>Activities</b> on the Plan tab.</p>
+      <div id="days"></div>
+    </section>
     <section id="v-group" class="hide">
       <h2>Group</h2>
       <div class="card">
@@ -288,7 +297,7 @@ a.btn{text-decoration:none;text-align:center}
     <section id="v-spent" class="hide">
       <h2>Who spent where</h2>
       <div id="sTop"></div>
-      <button class="btn" id="addExp">+ Add expense</button>
+      <div class="ebtns" id="addRow"><button class="btn" id="addExp">+ Add expense</button><label class="btn ghost scanbtn" id="scanLbl">Scan a bill<input type="file" accept="image/*" capture="environment" id="scanIn" class="vh"></label></div>
       <div id="sBody"></div>
     </section>
     <p class="sample" id="sampleNote">Sample trip and friends loaded so you can try it.</p>
@@ -297,6 +306,7 @@ a.btn{text-decoration:none;text-align:center}
 
 <nav class="tabs"><div>
   <button data-v="plan" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button data-v="days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Days</button>
   <button data-v="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5"/></svg>Group</button>
   <button data-v="vote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Vote</button>
   <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12l3 3 5-5"/></svg>Afford it?</button>
@@ -325,6 +335,7 @@ a.btn{text-decoration:none;text-align:center}
 <div class="over" id="lookSheet" role="dialog" aria-modal="true" aria-labelledby="lkH"><div class="inner" id="lookInner"></div></div>
 <div class="over" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="trH"><div class="inner" id="tripInner"></div></div>
 
+<div class="over" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumH"><div class="inner" id="sumInner"></div></div>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-labelledby="wH"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="supabase.js"></script>
@@ -414,13 +425,153 @@ function renderTicket(){
   const v=verdict(),st=$('stamp');st.className='stamp '+v.s;st.textContent=v.t;
   $('sampleNote').classList.toggle('hide',!D.sample);
 }
+/* ---------- trip summary image ---------- */
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function fitText(x,t,max){if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
+async function drawSummary(){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.load('800 60px "Inter Tight"');await document.fonts.load('500 30px Inter')}catch(e){}
+  const cs=getComputedStyle(document.documentElement),lime=(cs.getPropertyValue('--lime')||'#ccff00').trim()||'#ccff00';
+  const bg='#0a0d0b',card='#121714',ink='#eef3ee',mute='#93a397',line='rgba(255,255,255,0.12)',pal=PIE.dark;
+  x.fillStyle=bg;x.fillRect(0,0,W,H);x.strokeStyle='rgba(255,255,255,0.05)';x.lineWidth=2;for(let i=120;i<W;i+=120){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=120;j<H;j+=120){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+  const g=x.createRadialGradient(W/2,-100,50,W/2,-100,900);g.addColorStop(0,lime+'40');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const grp=S.exp.filter(e=>e.status==='ok'&&(e.kind==='exp'||e.kind==='refund')),sg=e=>e.kind==='refund'?-1:1;
+  const total=grp.reduce((t,e)=>t+sg(e)*e.oa*(e.rate||1),0),n=S.people.length||1,paid={},byCat={};
+  grp.forEach(e=>{Object.entries(e.payers||{}).forEach(([id,a])=>paid[id]=(paid[id]||0)+sg(e)*(+a||0)*(e.rate||1));byCat[e.cat||'Other']=(byCat[e.cat||'Other']||0)+sg(e)*e.oa*(e.rate||1)});
+  let rows=S.people.map((p,i)=>({n:p.n,v:Math.max(0,paid[p.id]||0),c:i<8?pal[i]:'#6b7a70'}));if(rows.length>8){const o=rows.slice(7);rows=rows.slice(0,7).concat([{n:`${o.length} others`,v:o.reduce((t,r)=>t+r.v,0),c:'#6b7a70'}])}
+  const sum=rows.reduce((t,r)=>t+r.v,0)||1,st=settlements(balances());
+  // header
+  x.fillStyle=lime;rr(x,72,72,64,44,10);x.fill();x.fillStyle=bg;x.beginPath();x.arc(72,94,9,0,7);x.arc(136,94,9,0,7);x.fill();x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--lime-ink').trim()||'#0a0d0b';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(91,95);x.lineTo(101,105);x.lineTo(118,86);x.stroke();
+  x.fillStyle=ink;x.font='800 34px "Inter Tight", sans-serif';x.fillText('Fair Share',156,106);
+  x.font='800 84px "Inter Tight", sans-serif';x.fillText(fitText(x,S.name||'Our trip',W-144),72,230);
+  x.fillStyle=mute;x.font='500 34px Inter, sans-serif';x.fillText(`${S.from&&S.to?fmtD(S.from)+' to '+fmtD(S.to)+' · ':''}${S.people.length} ${S.people.length===1?'person':'people'}`,72,286);
+  // stat cards
+  const stat=(X,lab,val)=>{x.fillStyle=card;rr(x,X,330,450,170,28);x.fill();x.strokeStyle=line;x.lineWidth=2;x.stroke();x.fillStyle=mute;x.font='500 30px Inter, sans-serif';x.fillText(lab,X+32,384);x.fillStyle=ink;x.font='800 64px "Inter Tight", sans-serif';x.fillText(fitText(x,val,390),X+32,462)};
+  stat(72,'Spent together',money(total));stat(558,'Per person',money(total/n));
+  // donut
+  x.fillStyle=card;rr(x,72,530,936,560,28);x.fill();x.strokeStyle=line;x.lineWidth=2;x.stroke();
+  x.fillStyle=ink;x.font='700 36px "Inter Tight", sans-serif';x.fillText('Who paid',112,596);
+  const cx=300,cy=820,R=170,Wd=64;let a0=-Math.PI/2;rows.filter(r=>r.v>0).forEach(r=>{const a1=a0+r.v/sum*Math.PI*2;x.strokeStyle=r.c;x.lineWidth=Wd;x.lineCap='butt';x.beginPath();x.arc(cx,cy,R,a0,a1);x.stroke();
+    x.strokeStyle=card;x.lineWidth=5;x.beginPath();x.moveTo(cx+(R-Wd/2-4)*Math.cos(a1),cy+(R-Wd/2-4)*Math.sin(a1));x.lineTo(cx+(R+Wd/2+4)*Math.cos(a1),cy+(R+Wd/2+4)*Math.sin(a1));x.stroke();a0=a1});
+  x.textAlign='center';x.fillStyle=mute;x.font='500 26px Inter, sans-serif';x.fillText('Total',cx,cy-10);x.fillStyle=ink;x.font='800 40px "Inter Tight", sans-serif';x.fillText(fitText(x,money(total),220),cx,cy+36);x.textAlign='left';
+  const lx=530;let ly=660;const step=Math.min(56,400/Math.max(1,rows.length));rows.forEach(r=>{x.fillStyle=r.c;rr(x,lx,ly-22,26,26,6);x.fill();x.fillStyle=ink;x.font=`500 ${step<50?26:30}px Inter, sans-serif`;x.fillText(fitText(x,r.n,230),lx+44,ly);
+    x.textAlign='right';x.font=`700 ${step<50?26:30}px Inter, sans-serif`;x.fillText(money(r.v),968,ly);x.textAlign='left';ly+=step});
+  // categories
+  const cats=Object.entries(byCat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  x.fillStyle=mute;x.font='500 28px Inter, sans-serif';x.fillText('Top costs: '+fitText(x,cats.map(([k,v])=>`${k} ${money(v)}`).join(' · ')||'none yet',800),112,1050);
+  // footer
+  x.fillStyle=st.length?ink:lime;x.font='700 36px "Inter Tight", sans-serif';x.fillText(st.length?`${st.length} payment${st.length>1?'s':''} left to settle up`:'All settled up ✓',72,1170);
+  x.fillStyle=mute;x.font='500 28px Inter, sans-serif';x.fillText('Planned and split with Fair Share',72,1250);
+  return c}
+let sumURL=null;
+async function openSummary(){toast('Making your summary…');const c=await drawSummary();const url=c.toDataURL('image/png');sumURL=url;
+  const canShare=IN_APP?!!window.FSAndroid:!!(navigator.canShare&&navigator.share);
+  $('sumInner').innerHTML=`<div class="shead"><h2 id="sumH">Trip summary</h2><button class="x" data-sumclose aria-label="Close">×</button></div>
+   <img src="${url}" alt="Trip summary image for ${esc(S.name||'the trip')}" style="width:100%;border-radius:18px;border:1px solid var(--line)">
+   <p class="mute">Shows totals and who paid. Budgets are never included.</p>
+   <div class="ebtns">${canShare?'<button class="btn" data-sumshare>Share to WhatsApp or more</button>':''}${IN_APP?'':`<a class="btn ${canShare?'ghost':''}" href="${url}" download="${esc((S.name||'trip').replace(/[^\w-]+/g,'-'))}-summary.png">Save image</a>`}</div>`;
+  $('sumSheet').classList.add('on');$('sumSheet').scrollTop=0}
+async function shareSummary(){if(!sumURL)return;const name=(S.name||'trip').replace(/[^\w-]+/g,'-')+'-summary.png';
+  if(IN_APP&&window.FSAndroid){window.FSAndroid.shareImage(sumURL.split(',')[1],name,`${S.name||'Our trip'} on Fair Share`);return}
+  try{const blob=await (await fetch(sumURL)).blob(),file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:`${S.name||'Our trip'} on Fair Share`});else toast('Use Save image, then send it on WhatsApp.')}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share. Use Save image instead.')}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-summary]'))return openSummary();if(e.target.closest('[data-sumclose]'))return $('sumSheet').classList.remove('on');if(e.target.closest('[data-sumshare]'))return shareSummary()});
+/* ---------- bill scanning (on this device) ---------- */
+let ocrW=null;
+async function ocrWorker(){if(ocrW)return ocrW;
+  if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='ocr/tesseract.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Bill scanning isn’t available in this preview. Use the app or the web app.'));document.head.appendChild(sc)});
+  const base=new URL('ocr/',location.href).href;
+  ocrW=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',
+    logger:m=>{if(m.status==='recognizing text')toast(`Reading the bill… ${Math.round(m.progress*100)}%`)}});return ocrW}
+async function prepImage(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Couldn’t open that photo'));i.src=url});
+  const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(img,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
+const NUM=/(?:rs\.?|inr|₹|\$|€|£)?\s*(\d{1,3}(?:[,\s]\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*$/i;
+const SKIP=/sub\s*-?total|total|tax|gst|cgst|sgst|igst|vat|cess|service|discount|round|change|cash|card|upi|paid|tip|tender|balance|qty|date|time|tel|phone|mob|bill\s*no|invoice|table|gstin|fssai|order|token|cashier|thank/i;
+const TAXL=/tax|gst|cgst|sgst|igst|vat|cess|service\s*(charge|chg)|s\.?\s*c\.?\b/i;
+function toNum(t){return parseFloat(t.replace(/[\s,](?=\d{3}\b)/g,'').replace(',','.'))}
+function parseBill(text){const lines=text.split(/\n/).map(l=>l.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  let total=null,tIdx=lines.length,name='',date='',items=[],tax=0;
+  lines.forEach((l,i)=>{if(/(grand\s*total|net\s*(amount|total|payable)|total\s*(amount|due|payable|rs|inr)?|amount\s*(due|payable)|bill\s*amount|balance\s*due)/i.test(l)&&!/sub\s*-?total/i.test(l)){const m=l.match(NUM);if(m){total=toNum(m[1]);tIdx=i}}});
+  lines.forEach((l,i)=>{if(!date){const d=l.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);if(d){let y=+d[3];if(y<100)y+=2000;const mo=+d[2],da=+d[1];if(mo>=1&&mo<=12&&da>=1&&da<=31)date=`${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`}}
+    if(!name&&i<5&&/[a-z]{3}/i.test(l)&&!NUM.test(l)&&!SKIP.test(l))name=l.replace(/[^\w &'.-]/g,'').trim().slice(0,40);
+    if(i>=tIdx)return;const m=l.match(NUM);if(!m)return;const v=toNum(m[1]);if(!(v>0)||v>1e7)return;
+    if(TAXL.test(l)&&!/total/i.test(l)){tax+=v;return}
+    if(SKIP.test(l))return;const n=l.slice(0,m.index).replace(/\b\d+\s*[x@]\s*\d*(\.\d+)?\b/gi,'').replace(/[^\w &'()+./-]/g,' ').replace(/\s+/g,' ').trim();
+    if(n.replace(/[^a-z]/gi,'').length<2)return;items.push({n:n.slice(0,40),a:v})});
+  const isum=items.reduce((t,x)=>t+x.a,0);
+  if(total==null)total=Math.round((isum+tax)*100)/100||null;
+  if(total&&items.length){const extra=Math.round((total-isum)*100)/100;if(extra>0.009&&extra<total*0.35)items.push({n:tax?'Taxes and charges':'Other charges',a:extra});
+    else if(Math.abs(extra)>0.009)items=[]}
+  return{total,name,date,items,lines:lines.length}}
+async function scanBill(file){if(!file)return;if(!S.people.length)return toast('Add friends on the Group tab first.');
+  toast('Getting the bill reader ready…');
+  try{const c=await prepImage(file),w=await ocrWorker(),r=await w.recognize(c),b=parseBill(r.data.text||'');
+    if(!b.total)return toast('Couldn’t find a total on that bill. Try a sharper, straight-on photo, or add it by hand.');
+    const f=newForm(null);f.w=b.name||'Bill';if(b.date)f.date=b.date;f.oa=String(b.total);
+    if(b.items.length>1){f.stype='items';const all=Object.fromEntries(S.people.map(p=>[p.id,true]));f.items=b.items.map(it=>({n:it.n,a:String(it.a),who:{...all}}))}
+    F=f;renderSheet();$('expSheet').classList.add('on');$('expSheet').scrollTop=0;
+    toast(b.items.length>1?`Found ${b.items.length} items, total ${S.cur}${b.total}. Check them before saving.`:`Found a total of ${S.cur}${b.total}. Check it before saving.`)}
+  catch(e){toast(e&&e.message?e.message:'Couldn’t read that bill')}}
+$('scanIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBill(f)});
+/* ---------- saving goal (this phone only) ---------- */
+function svg_(){D.savings=D.savings||{};return D.savings[S.id]=D.savings[S.id]||{goal:null,log:[],day:1}}
+function daysToTrip(){if(!S.from)return null;return Math.ceil((new Date(S.from+'T00:00')-new Date(today()+'T00:00'))/864e5)}
+function savePlan(){const g=svg_(),goal=g.goal!=null?g.goal:Math.round(costOf(cur())),saved=g.log.reduce((t,x)=>t+x.a,0),left=Math.max(0,goal-saved),dt=daysToTrip();
+  const months=Math.max(1,Math.floor((dt||0)/30.44)),monthly=Math.ceil(left/months);
+  const now=new Date(),thisMonth=g.log.some(x=>{const d=new Date(x.ts);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  return{g,goal,saved,left,dt,months,monthly,due:left>0&&!thisMonth&&now.getDate()>=g.day}}
+function calLink(sp){const t=`Fair Share: save ${S.cur}${sp.monthly.toLocaleString()} for ${S.name||'the trip'}`,d=new Date();d.setDate(sp.g.day);if(d<new Date(today()+'T00:00'))d.setMonth(d.getMonth()+1);d.setHours(19,0,0,0);
+  const desc='Your private saving goal in Fair Share. Open the app and add what you saved.',n=sp.months;
+  const pad=x=>String(x).padStart(2,'0'),ds=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,e=new Date(d.getTime()+15*6e4);
+  if(IN_APP)return `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${encodeURIComponent(t)};S.description=${encodeURIComponent(desc)};l.beginTime=${d.getTime()};l.endTime=${e.getTime()};S.rrule=${encodeURIComponent('FREQ=MONTHLY;COUNT='+n)};end`;
+  if(IS_IOS)return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fair Share//EN','BEGIN:VEVENT',`UID:${uid()}@fairshare`,`DTSTAMP:${ds(new Date())}`,`DTSTART:${ds(d)}`,`DTEND:${ds(e)}`,`RRULE:FREQ=MONTHLY;COUNT=${n}`,`SUMMARY:${t}`,`DESCRIPTION:${desc}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',`DESCRIPTION:${t}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&details=${encodeURIComponent(desc)}&dates=${ds(d)}/${ds(e)}&recur=${encodeURIComponent('RRULE:FREQ=MONTHLY;COUNT='+n)}`}
+function saveCard(){const dt=daysToTrip();
+  if(dt==null)return `<h2>Saving goal</h2><div class="card"><p class="mute" style="margin:0">Add trip dates above and Fair Share works out how much to put aside each month. Only you see it.</p></div>`;
+  if(dt<=0)return '';
+  const sp=savePlan(),pct=sp.goal?Math.min(100,sp.saved/sp.goal*100):0;
+  return `<h2>Saving goal</h2><div class="card save"><p class="mute" style="margin:0 0 8px">Private: this stays on this phone and is never sent to the group.</p>
+   ${sp.due?`<div class="nudge"><b>It's saving day.</b> Put aside ${money(sp.monthly)} for ${esc(S.name||'the trip')} this month.</div>`:''}
+   <div class="stats"><div><div class="mute">Save each month</div><div class="num big">${sp.left?money(sp.monthly):'Done'}</div><div class="mute">${sp.left?`for ${sp.months} month${sp.months>1?'s':''} · trip in ${dt} day${dt>1?'s':''}`:'You have saved your goal'}</div></div>
+   <div><div class="mute">Saved so far</div><div class="num big">${money(sp.saved)}</div><div class="mute">of ${money(sp.goal)}</div></div></div>
+   <div class="meter" style="margin:10px 0"><i style="width:${pct}%"></i></div>
+   <label for="svAdd">I saved</label><div class="row2"><input id="svAdd" type="number" inputmode="decimal" min="0" placeholder="${sp.monthly||''}"><button class="btn small" data-svadd>Add</button></div>
+   <details class="pcat"><summary>Goal and reminder</summary>
+    <label for="svGoal">My goal</label><input id="svGoal" type="number" inputmode="decimal" min="0" value="${sp.goal}" data-svgoal>
+    <p class="mute" style="margin:4px 0 0">Starts at the plan's cost per person. Change it if you'll spend more or less.</p>
+    <label for="svDay">Remind me on day</label><select id="svDay" data-svday>${Array.from({length:28},(_,i)=>`<option${sp.g.day===i+1?' selected':''}>${i+1}</option>`).join('')}</select>
+    <a class="btn small ghost" style="margin-top:10px;width:100%" href="${esc(calLink(sp))}" ${IS_IOS&&!IN_APP?'download="fair-share-saving.ics"':'target="_blank" rel="noopener"'}>Add monthly reminder to my calendar</a>
+    <p class="mute" style="margin:6px 0 0">The app also reminds you here each month on that day.</p>
+    ${sp.g.log.length?`<button class="linkbtn" data-svundo style="margin-top:8px">Undo last saving (${money(sp.g.log[sp.g.log.length-1].a)})</button>`:''}</details></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-svadd]')){const v=parseFloat($('svAdd').value);if(!(v>0))return toast('Enter how much you saved');svg_().log.push({a:v,ts:Date.now()});toast('Nice. '+money(v)+' saved.');return render()}
+  if(e.target.closest('[data-svundo]')){svg_().log.pop();return render()}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-svgoal]')){const v=parseFloat(e.target.value);svg_().goal=v>=0?v:null;render()}if(e.target.matches('[data-svday]')){svg_().day=+e.target.value;render()}});
+/* ---------- day by day ---------- */
+function nDays(){if(S.from&&S.to){const n=Math.round((new Date(S.to+'T00:00')-new Date(S.from+'T00:00'))/864e5)+1;if(n>0&&n<=60)return n}return Math.min(60,(+S.nights||0)+1)}
+function dayDate(i){if(!S.from)return '';const d=new Date(S.from+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
+function itCat(make){let c=S.cats.find(c=>c.days);if(c||!make)return c;c=S.cats.find(c=>/activit/i.test(c.n));if(!c){c={n:'Activities',u:'trip',o:[],s:0};S.cats.push(c)}c.days={};return c}
+function itTotal(c){c=c||itCat();if(!c)return 0;const n=nDays();return Object.entries(c.days).filter(([k])=>+k<n).reduce((t,[,a])=>t+a.reduce((u,x)=>u+(+x.c||0),0),0)}
+function itSync(){const c=itCat();if(!c)return;const tot=Math.round(itTotal(c)*100)/100;let k=c.o.findIndex(o=>o[0]==='Day-by-day plan');
+  if(k<0){c.o.push(['Day-by-day plan',tot]);k=c.o.length-1}else c.o[k][1]=tot;if(c.u!=='trip'){c.u='trip'}c.s=k}
+function renderDays(){const c=itCat(),n=nDays(),tot=itTotal(c);
+  $('days').innerHTML=(S.from?'':`<div class="card"><p class="mute" style="margin:0">Add trip dates on the Plan tab to see real dates here.</p></div>`)
+  +Array.from({length:n},(_,i)=>{const its=((c&&c.days[i])||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),sub=its.reduce((t,x)=>t+(+x.c||0),0);
+    return `<div class="card day"><div class="cat"><h3>Day ${i+1}${S.from?` <span class="mute" style="font:500 14px Inter">${esc(dayDate(i))}</span>`:''}</h3><span class="num">${sub?money(sub):''}</span></div>
+     ${its.map(x=>`<div class="ditem"><input type="time" value="${esc(x.tm||'')}" data-dit="${i},${esc(x.id)},tm" aria-label="Time"><input value="${esc(x.t)}" data-dit="${i},${esc(x.id)},t" maxlength="60" aria-label="Activity"><input type="number" inputmode="decimal" min="0" step="1" value="${x.c||''}" placeholder="0" data-dit="${i},${esc(x.id)},c" aria-label="Cost per person"><button class="x" data-ddel="${i},${esc(x.id)}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}
+     <form class="dadd" data-dadd="${i}" autocomplete="off"><input type="time" name="tm" aria-label="Time"><input name="t" placeholder="Add an activity" maxlength="60" aria-label="New activity"><input name="c" type="number" inputmode="decimal" min="0" step="1" placeholder="${esc(S.cur)}/person" aria-label="Cost per person"><button class="btn small" aria-label="Add activity to day ${i+1}">+</button></form></div>`}).join('')
+  +`<div class="card"><div class="bal"><span><b>Activities from your day plan</b></span><span class="num">${money(tot)} each</span></div><p class="mute" style="margin:6px 0 0">${tot?`This is now the <b>Activities</b> amount on the Plan tab, so "Can we afford it?" includes it.`:'Add costs to activities and they flow into the Plan tab.'}</p></div>`}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-dadd]');if(!f)return;e.preventDefault();const i=+f.dataset.dadd,t=f.t.value.trim();if(!t)return toast('Say what the activity is');
+  const c=itCat(true);(c.days[i]=c.days[i]||[]).push({id:uid(),t,tm:f.tm.value||'',c:Math.max(0,parseFloat(f.c.value)||0)});itSync();render();const nf=document.querySelector(`[data-dadd="${i}"] input[name=t]`);if(nf)nf.focus()});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-dit]');if(!el)return;const[i,id,k]=el.dataset.dit.split(','),c=itCat(),x=c&&(c.days[i]||[]).find(x=>x.id===id);if(!x)return;
+  x[k]=k==='c'?Math.max(0,parseFloat(el.value)||0):el.value;if(k==='t'&&!x.t.trim())x.t='Activity';itSync();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ddel]');if(!b)return;const[i,id]=b.dataset.ddel.split(','),c=itCat();if(!c)return;c.days[i]=(c.days[i]||[]).filter(x=>x.id!==id);itSync();render()});
 /* ---------- plan ---------- */
 function renderPlan(){
   $('fName').value=S.name;$('fNights').value=S.nights;$('fFrom').value=S.from;$('fTo').value=S.to;
   $('fDays').textContent=S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)}: ${S.nights} night${S.nights==1?'':'s'}, ${S.nights+1} days. Nights update from your dates.`:'Pick dates and the nights fill in by themselves.';
   $('cats').innerHTML=S.cats.map((c,i)=>i===editing?editCard(c,i):`<div class="card"><div class="cat"><h3>${esc(c.n)}</h3><span><span class="num">${money(c.o[c.s][1]*mult(c))}</span> <button class="edit" data-edit="${i}" aria-label="Edit ${esc(c.n)}">Edit</button></span></div>
   <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div></div>`).join('')
-  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard();
+  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard()+saveCard();
   if(focusNew){const f=focusNew;focusNew=null;const el=document.querySelector(f);if(el){el.focus();el.select&&el.select()}}
 }
 function totalCard(){const n=act().length,pp=costOf(cur());
@@ -621,12 +772,12 @@ function pieCard(grp,total,plan,byCat){
    ${Object.keys(byCat).length>1?`<details class="pcat"><summary>By category</summary>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bal"><span>${esc(c)}</span><span class="num">${money2(v)}</span></div>`).join('')}</details>`:''}</div>`;
 }
 function renderSpent(){
-  if(!S.people.length){$('sTop').innerHTML='<div class="card"><p>Add friends on the Group tab first.</p></div>';$('addExp').classList.add('hide');$('sBody').innerHTML='';return}
-  $('addExp').classList.remove('hide');
+  if(!S.people.length){$('sTop').innerHTML='<div class="card"><p>Add friends on the Group tab first.</p></div>';$('addRow').classList.add('hide');$('sBody').innerHTML='';return}
+  $('addRow').classList.remove('hide');
   const grp=S.exp.filter(x=>x.status==='ok'&&(x.kind==='exp'||x.kind==='refund'));
   const total=grp.reduce((t,x)=>t+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1),0),each=total/S.people.length,plan=costOf(cur());
   const byCat={};grp.forEach(x=>byCat[x.cat||'Other']=(byCat[x.cat||'Other']||0)+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1));
-  $('sTop').innerHTML=pieCard(grp,total,plan,byCat);
+  $('sTop').innerHTML=pieCard(grp,total,plan,byCat)+(total>0?`<button class="btn ghost" style="width:100%;margin-bottom:10px" data-summary>Share trip summary image</button>`:'');
   const b=balances(),st=settlements(b);
   const pend=S.exp.filter(x=>x.status==='pending');
   const list=arr=>arr.length?arr.map(x=>`<div class="exp" data-open="${esc(x.id)}" style="cursor:pointer"><span><b>${esc(x.w)}${x.status==='pending'?'<span class="badge red">Needs approval</span>':''}${x.ocur&&x.ocur!==S.cur?`<span class="badge">${esc(x.ocur)}${x.oa}</span>`:''}</b><span class="mute">${x.date?esc(fmtD(x.date))+' · ':''}${x.cat?esc(x.cat)+' · ':''}${expLine(x)}</span></span><span class="num ${x.kind==='refund'?'pos':''}">${x.kind==='refund'?'−':''}${money2(x.oa*(x.rate||1))}</span>${x.status==='pending'?`<button class="btn small" data-approve="${esc(x.id)}">OK</button>`:'<span></span>'}</div>`).join(''):'<p class="mute">Nothing here yet.</p>';
@@ -754,11 +905,11 @@ $('tripInner').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==
 $('tripBtn').addEventListener('click',()=>{delArm=null;renderTrips();$('tripSheet').classList.add('on')});
 /* ---------- routing + events ---------- */
 let view='plan',pendingFix=null,poolStage=0,rmBlocked=null,editing=-1,focusNew=null,moreOpen=-1;
-const VIEWS=['plan','group','vote','check','spent'];
+const VIEWS=['plan','days','group','vote','check','spent'];
 function show(v){view=v;poolStage=0;pieSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
-  ({plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
+  ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
@@ -993,6 +1144,7 @@ $('welcome').addEventListener('click',e=>{const m=e.target.closest('[data-wmode]
   const t=e.target.closest('[data-wnew],[data-wlook]');if(!t)return;D.welcomed=true;joinPrefill='';history.replaceState(null,'',location.pathname);closeWelcome();
   if(t.dataset.wnew!=null){const tr=blankTrip();D.trips.push(tr);D.sample=false;openTrip(tr)}else{save();render()}});
 function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();if(ONLINE_OK){setTimeout(openWelcome,50);return}setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
+try{const sp=S&&daysToTrip()>0&&savePlan();if(sp&&sp.due&&D.svNudged!==today()){D.svNudged=today();setTimeout(()=>toast(`Saving day: put aside ${money(sp.monthly)} for ${S.name||'your trip'}`),1500)}}catch(e){}
 hashJoin();if(!joinPrefill&&ONLINE_OK&&D.sample&&!D.welcomed)setTimeout(openWelcome,50);addEventListener('hashchange',hashJoin);
 /* ---------- theme + colour ---------- */
 const ICON={dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>'};
