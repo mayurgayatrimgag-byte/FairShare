@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fair Share trip budget</title>
+<meta name="claude:search" content="A phone app prototype for friends planning a trip together. The group lists trip costs with cheaper alternatives, each person privately enters what they can spend by passing the phone, and the app says whether the plan fits everyone without revealing anyone's number. Trips have dates, polls for In, Maybe or Can't, member roles and announcements. During the trip a Spent tab logs who paid for what and works out who owes whom, like an expense splitter. If the group agrees, budgets can be pooled so friends cover each other. It has a dark look with lime green accents on a hairline grid. It suggests the smallest set of cheaper swaps that makes the trip affordable for the whole group, like a group budget checker or travel cost splitter.">
+<meta name="theme-color" content="#0a0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fair Share">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, techy, a little cheeky; money talk made easy
+   IDEA: a boarding pass laid on a dark blueprint grid, stamped "fits everyone" or not
+   PICTURE: the big ticket at the top with the per-person price and a lime verdict pill
+   COLOUR and TYPE: near-black green ground, hairline grid, electric lime accent; Inter Tight heavy + Inter
+   LAYOUT: one phone column framed by hairlines with corner crosshairs, bottom tab bar, private entry as a full-screen cover */
+:root{color-scheme:dark;
+--bg:#0a0d0b;--card:#121714;--card2:#18201b;--ink:#eef3ee;--mute:#93a397;--line:#ffffff1a;--line2:#ffffff30;
+--lime:#ccff00;--lime-ink:#0a0d0b;--sea:#ccff00;--sea2:#ccff00;--sun:#ccff00;--bad:#ff7a66;--ok:#ccff00}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 120px,120px 100%;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 50% -10%,#ccff0014,transparent 60%),linear-gradient(transparent 40%,var(--bg) 95%);pointer-events:none;z-index:-1}
+.app{position:relative;max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px calc(96px + env(safe-area-inset-bottom));background:#0a0d0bd9;border-inline:1px solid var(--line)}
+.app::before,.app::after{content:"+";position:absolute;top:58px;color:var(--mute);font:300 18px/1 Inter;}
+.app::before{left:-6px}.app::after{right:-6px}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+h2{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:28px 0 8px;line-height:1.05}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin:0 -16px 18px;padding-inline:16px}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px "Inter Tight";letter-spacing:-.02em;color:var(--lime)}
+/* ticket */
+.ticket{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:22px;padding:20px 20px 18px;overflow:hidden}
+.ticket::before,.ticket::after{content:"";position:absolute;top:118px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line2)}
+.ticket::before{left:-12px}.ticket::after{right:-12px}
+.ticket .route{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ticket .trip{font:800 28px/1.05 "Inter Tight";letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+.ticket .tear{border-top:1px dashed var(--line2);margin:20px -4px 14px}
+.ticket .price{font:800 clamp(40px,13vw,56px)/1 "Inter Tight";letter-spacing:-.03em;white-space:nowrap;color:var(--lime)}
+.ticket .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stamp{border-radius:999px;padding:8px 14px;font:700 14px/1.15 "Inter Tight";text-align:center;max-width:170px}
+.stamp.ok{background:var(--lime);color:var(--lime-ink)}
+.stamp.no{background:#ff7a661f;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.stamp.wait{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+@media (prefers-reduced-motion:no-preference){.stamp{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.8);opacity:0}}}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lime)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
+.opt{flex:none;scroll-snap-align:start;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:14px;padding:8px 12px;min-height:44px;font:500 14px Inter;text-align:left;cursor:pointer}
+.opt b{display:block;font:700 15px "Inter Tight";color:var(--ink);white-space:nowrap}
+.opt[aria-pressed=true]{border-color:var(--lime);background:#ccff0014;color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border-radius:999px;border:0;background:var(--lime);color:var(--lime-ink);font:700 16px "Inter Tight";cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.btn.sun{background:var(--lime);color:var(--lime-ink)}
+.btn.small{width:auto;min-height:44px;padding:0 16px;font-size:15px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+input,select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:0 14px;font-size:16px}
+input:focus,select:focus{border-color:var(--lime);outline:none}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* people */
+.person{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px "Inter Tight";background:var(--card2);color:var(--lime);box-shadow:inset 0 0 0 1px var(--line2)}
+.person .who{flex:1}.person .who b{display:block}
+.tag{font-size:13px;color:var(--mute)}.tag.done{color:var(--lime);font-weight:600}
+.x{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+/* verdict + fix */
+.fix{background:linear-gradient(160deg,#ccff0012,var(--card) 60%);border-color:#ccff0055}
+.swap{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:15px}
+.swap s{color:var(--mute)}.swap b{color:var(--lime)}
+.meter{height:10px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 0 0 1px var(--line)}
+.meter i{display:block;height:100%;background:var(--lime);border-radius:999px}
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0a0d0bf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+nav.tabs div{display:flex;max-width:480px;width:100%}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);min-height:52px;font:600 12px Inter;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button[aria-current=page]{color:var(--lime)}
+nav.tabs svg{width:24px;height:24px}
+/* private cover */
+.cover{position:fixed;inset:0;z-index:10;background:var(--bg);color:var(--ink);display:none;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;overflow:auto;background-image:radial-gradient(90% 50% at 50% 0,#ccff001f,transparent 70%)}
+.cover.on{display:block}
+.cover .inner{max-width:440px;margin:0 auto}
+.cover h2{font-size:34px;margin:16px 0 8px;text-wrap:balance}
+.cover p{color:var(--mute)}
+.cover input{background:var(--card);color:var(--lime);border:1px solid var(--line2);font:800 36px "Inter Tight";min-height:72px;text-align:center;border-radius:18px}
+.cover .btn{margin-top:14px}
+.lock{width:64px;height:64px}
+.sample{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
+.hide{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Inter;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:#ccff0014}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.exp:last-child{border-bottom:0}.exp b{display:block}.exp .num{font-weight:800;white-space:nowrap}
+.bal{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bal:last-child{border-bottom:0}
+.pos{color:var(--lime);font-weight:700;white-space:nowrap}.neg{color:var(--bad);font-weight:700;white-space:nowrap}
+.settle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.settle:last-child{border-bottom:0}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stats .card{margin:0}.stats .num{font-size:26px;font-weight:800;color:var(--lime);white-space:nowrap}
+.err{color:var(--bad);font-size:14px;margin:6px 0}
+.opt.add{border-style:dashed;color:var(--lime);display:flex;align-items:center}
+.cat .edit{background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;margin:8px 0;align-items:center}
+.erow input{min-height:44px}
+.eunit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ebtns .btn{flex:1}
+.addcat{margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.seg button{flex:1 1 0;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 8px;font:600 13px Inter;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{border-color:var(--lime);color:var(--lime-ink);background:var(--lime)}
+.over{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.over.on{display:block}.over .inner{max-width:460px;margin:0 auto}
+.over h2{margin-top:8px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:6px 0}
+.item{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.item .prow{grid-template-columns:minmax(0,1fr) 96px 44px}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font:600 12px Inter;border:1px solid var(--line2);color:var(--mute);margin-left:4px;white-space:nowrap}
+.badge.lime{border-color:var(--lime);color:var(--lime)}.badge.red{border-color:var(--bad);color:var(--bad)}
+.tripbtn{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font:700 15px "Inter Tight";cursor:pointer;max-width:52vw}
+.tripbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket.photo{background-size:cover;background-position:center}
+.coverbox{height:140px;border-radius:14px;background:linear-gradient(135deg,#ccff0026,#121714);background-size:cover;background-position:center;display:grid;place-items:end start;padding:10px;margin-bottom:10px;border:1px solid var(--line)}
+.filebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#0a0d0bcc;color:var(--ink);font:600 14px Inter;cursor:pointer;border:1px solid var(--line2)}
+.filebtn input{display:none}
+.mrow{padding:10px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}
+.mtop{display:flex;align-items:center;gap:10px}.mtop .who{flex:1}
+.mmore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}.check input{width:22px;height:22px;min-height:0;accent-color:#ccff00}
+.note{padding:10px 0;border-bottom:1px solid var(--line)}.note:last-child{border-bottom:0}
+.vote{display:flex;gap:6px;margin-top:6px}.vote button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--mute);font:600 13px Inter;cursor:pointer}
+.vote button[aria-pressed=true].in{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.vote button[aria-pressed=true].maybe{background:#ffd23f;color:#10201f;border-color:#ffd23f}
+.vote button[aria-pressed=true].out{background:var(--bad);color:#10201f;border-color:var(--bad)}
+.tally{font-size:13px;color:var(--mute);margin-top:4px}
+.opt-v{padding:10px 0;border-bottom:1px solid var(--line)}.opt-v:last-child{border-bottom:0}
+.wait{color:#ffd23f}
+textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:10px 14px;font:16px Inter;resize:vertical}
+input[type=date]{color-scheme:dark}
+nav.tabs button{font-size:11px}
+.mrow .who b,.mrow .tag{display:block}
+a.btn{text-decoration:none;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font:600 14px Inter;max-width:90vw;z-index:20;display:none}
+#toast.on{display:block}
+.qr{background:#fff;padding:10px;border-radius:12px;width:180px;height:180px;margin:10px auto}.qr svg{width:100%;height:100%}
+.code{font:800 26px "Inter Tight";letter-spacing:.06em;color:var(--lime);text-align:center;margin:6px 0}
+.msg{padding:8px 0;border-bottom:1px solid var(--line)}.msg:last-child{border-bottom:0}.msg.mine b{color:var(--lime)}
+.chatlist{max-height:320px;overflow:auto;display:flex;flex-direction:column-reverse}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="#ccff00"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="#0a0d0b" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
+    <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
+    <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
+  </header>
+
+  <section class="ticket" id="ticket" aria-live="polite">
+    <div class="route"><span id="tDates"></span><span id="tPeople"></span></div>
+    <div class="trip" id="tName"></div>
+    <div class="tear"></div>
+    <div class="row">
+      <div><div style="font-size:13px;opacity:.85">Each person pays</div><div class="price num" id="tPrice"></div></div>
+      <div class="stamp" id="stamp"></div>
+    </div>
+  </section>
+
+  <main>
+    <section id="v-plan">
+      <h2>Trip plan</h2>
+      <div class="card">
+        <label for="fName">Trip name</label><input id="fName">
+        <div class="grid2"><div><label for="fFrom">From</label><input id="fFrom" type="date"></div>
+        <div><label for="fTo">To</label><input id="fTo" type="date"></div></div>
+        <label for="fNights">Nights</label><input id="fNights" type="number" inputmode="numeric" min="1">
+        <p class="mute" id="fDays"></p>
+      </div>
+      <p class="mute">Tap an option to pick it. Tap <b>+ Your own</b> to add anything with your own name and price, or <b>Edit</b> to change amounts. Prices are per person.</p>
+      <div id="cats"></div>
+    </section>
+
+    <section id="v-group" class="hide">
+      <h2>Group</h2>
+      <div class="card">
+        <div class="coverbox" id="coverBox"><label class="filebtn">Change cover photo<input type="file" accept="image/*" id="coverIn"></label></div>
+        <div class="shead"><b id="gName"></b><span class="mute" id="gCount"></span></div>
+        <div class="ebtns"><a class="btn small" id="waLink" href="#">Invite on WhatsApp</a><button class="btn small ghost" id="copyInv">Copy invite</button></div>
+        <p class="mute" id="copyMsg"></p>
+        <div id="online"></div>
+      </div>
+      <div id="chatBox"></div>
+      <h2>Members</h2>
+      <p class="mute" id="memHelp">Pass the phone round so each person can enter what they can spend privately. Nobody, including the organiser, can see anyone else's number.</p>
+      <div class="card" id="people"></div>
+      <form id="addF" class="grid2" style="grid-template-columns:minmax(0,1fr) auto">
+        <input id="addN" placeholder="Add a friend's name" aria-label="Friend's name" autocomplete="off">
+        <button class="btn small">Add</button>
+      </form>
+      <div id="friendPick"></div>
+      <div id="subs"></div>
+      <h2>Announcements</h2>
+      <div class="card">
+        <div id="noteForm"><textarea id="noteIn" placeholder="e.g. Meet at the station at 7am" maxlength="400" aria-label="New announcement"></textarea>
+        <button class="btn small" id="notePost" style="margin-top:8px">Post</button></div>
+        <div id="notes"></div>
+      </div>
+    </section>
+
+    <section id="v-vote" class="hide">
+      <h2>Are you really in?</h2>
+      <p class="mute">No more thumbs-up. Everyone says In, Maybe or Can't, and commits with a deposit.</p>
+      <div class="card" id="commit"></div>
+      <div class="card"><label for="voter">Voting as</label><select id="voter"></select></div>
+      <div id="polls"></div>
+      <h2>New poll</h2>
+      <form class="card" id="pollF" autocomplete="off">
+        <label for="pollQ">Question</label><input id="pollQ" placeholder="e.g. Where should we stay?" maxlength="80">
+        <label for="pollO">Options, one per line</label><textarea id="pollO" placeholder="Beach villa&#10;Hostel in town"></textarea>
+        <p class="err hide" id="pollErr"></p>
+        <button class="btn" style="margin-top:10px">Create poll</button>
+      </form>
+    </section>
+
+    <section id="v-check" class="hide">
+      <h2 id="cHead"></h2>
+      <div id="cBody"></div>
+    </section>
+
+    <section id="v-spent" class="hide">
+      <h2>Who spent where</h2>
+      <div id="sTop"></div>
+      <button class="btn" id="addExp">+ Add expense</button>
+      <div id="sBody"></div>
+    </section>
+    <p class="sample" id="sampleNote">Sample trip and friends loaded so you can try it.</p>
+  </main>
+</div>
+
+<nav class="tabs"><div>
+  <button data-v="plan" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button data-v="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5"/></svg>Group</button>
+  <button data-v="vote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Vote</button>
+  <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12l3 3 5-5"/></svg>Afford it?</button>
+  <button data-v="spent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Spent</button>
+</div></nav>
+
+<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cvH"><div class="inner">
+  <svg class="lock" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="28" width="40" height="28" rx="8" fill="#ccff00"/><path d="M20 28v-8a12 12 0 0124 0v8" stroke="#ccff00" stroke-width="5" fill="none"/><circle cx="32" cy="42" r="4" fill="#0a0d0b"/></svg>
+  <div id="cvStep1">
+    <h2 id="cvH"></h2>
+    <p>Only you should see the next screen. Your number is never shown to anyone, not even you once it's saved.</p>
+    <button class="btn" id="cvGo">I'm <span id="cvName"></span>, show me</button>
+    <button class="btn ghost" id="cvCancel1">Cancel</button>
+  </div>
+  <div id="cvStep2" class="hide">
+    <h2>What's the most you can spend on this trip?</h2>
+    <p>Everything included: travel, stay, food and activities. Be honest. If it's less than the plan, the group only hears "doesn't fit everyone yet", never who.</p>
+    <label for="cvIn">Your limit</label>
+    <input id="cvIn" type="number" inputmode="numeric" min="0" autocomplete="off">
+    <button class="btn" id="cvSave">Lock it in</button>
+    <button class="btn ghost" id="cvCancel2">Cancel</button>
+  </div>
+</div></div>
+
+<div class="over" id="expSheet" role="dialog" aria-modal="true" aria-labelledby="exH"><div class="inner" id="expInner"></div></div>
+<div class="over" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="trH"><div class="inner" id="tripInner"></div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const KEY='fairshare-v1';
+const uid=()=>{try{return crypto.randomUUID()}catch(e){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}};
+const CATS=['Food','Transport','Fuel','Stay','Activities','Shopping','Other'];
+const CURS=['₹','$','€','£','¥','฿','AED'];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmtD=s=>s?new Date(s+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+function ex(w,a,cat,payers,parts,date){return{id:uid(),kind:'exp',w,cat,date,oa:a,ocur:null,rate:1,payers,split:{type:'equal',parts},items:[],status:'ok',t:Date.now()}}
+function sampleTrip(){const all={p1:1,p2:1,p3:1,p4:1};return{id:uid(),name:'Beach weekend',from:'2027-03-14',to:'2027-03-17',nights:3,cur:'$',cover:null,
+  cats:[
+    {n:'Getting there',u:'trip',o:[['Flight',180],['Train',90],['Bus',45]],s:0},
+    {n:'Stay',u:'night',o:[['Hotel',60],['Shared villa',35],['Hostel',18]],s:0},
+    {n:'Food',u:'day',o:[['Restaurants',35],['Mix',22],['Cook together',12]],s:1},
+    {n:'Activities',u:'trip',o:[['Diving trip',120],['Kayak + market',50],['Beach days',0]],s:0}],
+  people:[{id:'p1',n:'Maya',b:400,st:'in',role:'admin',sub:'',dep:true},{id:'p2',n:'Leo',b:900,st:'in',role:'co-admin',sub:'',dep:true},{id:'p3',n:'Sam',b:650,st:'maybe',role:'member',sub:'Car 2',dep:false},{id:'p4',n:'Priya',b:null,st:'in',role:'member',sub:'Car 2',dep:false}],
+  exp:[ex('Villa deposit',140,'Stay',{p2:140},all,'2027-03-14'),ex('Groceries',48,'Food',{p1:48},all,'2027-03-14'),ex('Taxi from the station',30,'Transport',{p3:30},{p1:1,p3:1,p4:1},'2027-03-14')],
+  notes:[{id:uid(),t:'Villa check-in is after 2pm. Bring your ID.',ts:Date.now()}],
+  polls:[{id:uid(),q:'Which weekend works?',opts:[{id:uid(),t:'14 to 17 March',v:{p1:'in',p2:'in',p3:'maybe'}},{id:uid(),t:'21 to 24 March',v:{p1:'out',p2:'in',p4:'in'}}]}],
+  pooled:null}}
+function normExp(x){if(x.payers)return x;
+  return{id:x.id||uid(),kind:x.settle?'settle':x.cover?'cover':'exp',w:x.w,cat:'Other',date:'',oa:x.a,ocur:null,rate:1,payers:{[x.p]:x.a},split:{type:x.settle||x.cover?'exact':'equal',parts:Object.fromEntries((x.sp||[]).map(i=>[i,x.settle||x.cover?x.a:1]))},items:[],status:'ok',t:x.t||Date.now()}}
+function normTrip(t){t.id=t.id||uid();t.from=t.from||'';t.to=t.to||'';t.nights=t.nights||3;t.cur=t.cur||'$';t.cover=t.cover||null;
+  t.people=(t.people||[]).map(p=>({id:p.id||uid(),n:p.n,b:p.b??null,st:p.st||null,role:p.role||'member',sub:p.sub||'',dep:!!p.dep}));
+  t.exp=(t.exp||[]).map(normExp);t.notes=t.notes||[];t.polls=t.polls||[];t.cats=t.cats||[];if(t.name==null)t.name='';return t}
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(D&&D.cats)D={v:2,friends:[],trips:[D],cur:null,sample:true};
+if(!D||!Array.isArray(D.trips)||!D.trips.length){const t=sampleTrip();D={v:2,friends:[],trips:[t],cur:t.id,sample:true}}
+D.trips.forEach(normTrip);D.friends=D.friends||[];
+D.trips.forEach(t=>t.people.forEach(p=>addFriend(p.n)));
+let S=D.trips.find(t=>t.id===D.cur)||D.trips[0];D.cur=S.id;
+function addFriend(n){n=String(n).trim();if(n&&!D.friends.some(f=>f.toLowerCase()===n.toLowerCase()))D.friends.push(n)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>S.cur+Math.round(v).toLocaleString();
+const money2=v=>S.cur+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:Math.round(v*100)%100?2:0,maximumFractionDigits:2});
+const mult=c=>c.u==='night'?S.nights:c.u==='day'?S.nights+1:1;
+const unit=c=>c.u==='night'?'/night':c.u==='day'?'/day':'';
+const costOf=sel=>S.cats.reduce((t,c,i)=>t+(c.o[sel[i]]?c.o[sel[i]][1]*mult(c):0),0);
+const cur=()=>S.cats.map(c=>c.s);
+const act=()=>S.people.filter(p=>p.st!=='out');
+const known=()=>act().filter(p=>p.b!=null);
+const limit=()=>{const k=known();return k.length?Math.min(...k.map(p=>p.b)):Infinity};
+const pname=id=>(S.people.find(p=>p.id===id)||{n:'Someone'}).n;
+const ST={in:'Going',maybe:'Maybe',out:"Can't go"};
+
+function bestFix(){
+  const L=limit(),base=cur();let best=null;
+  if(S.cats.reduce((t,c)=>t*c.o.length,1)>200000){const sel=S.cats.map(c=>c.o.reduce((m,o,k)=>o[1]<c.o[m][1]?k:m,0));const c=costOf(sel);return c<=L?{sel,c,ch:sel.filter((v,j)=>v!==base[j]).length}:null}
+  const walk=(i,sel)=>{
+    if(i===S.cats.length){const c=costOf(sel);if(c>L)return;
+      const ch=sel.filter((v,j)=>v!==base[j]).length;
+      if(!best||ch<best.ch||(ch===best.ch&&c>best.c))best={sel:[...sel],c,ch};return}
+    for(let k=0;k<S.cats[i].o.length;k++){sel[i]=k;walk(i+1,sel)}};
+  walk(0,[]);return best;
+}
+const isPooled=price=>S.exp.some(x=>x.kind==='cover'&&x.status==='ok'&&x.poolPrice===price&&x.poolN===act().length);
+function verdict(){
+  const k=known(),n=act().length,price=costOf(cur());
+  if(ON()){if(!n)return{s:'wait',t:'Add friends'};if(k.length<n)return{s:'wait',t:`${n-k.length} still to answer`};
+    if(isPooled(price))return{s:'ok',t:'Fits with pooling'};
+    if(rv.price!==price){refreshVerdict();return{s:'wait',t:'Checking…'}}
+    return rv.v==='ok'?{s:'ok',t:'Fits everyone'}:rv.v==='no'?{s:'no',t:"Doesn't fit everyone yet"}:{s:'wait',t:'Offline'}}
+  if(!n)return{s:'wait',t:'Add friends'};
+  if(k.length<n)return{s:'wait',t:`${n-k.length} still to answer`};
+  if(price<=limit())return{s:'ok',t:'Fits everyone'};
+  if(isPooled(price))return{s:'ok',t:'Fits with pooling'};
+  return{s:'no',t:"Doesn't fit everyone yet"};
+}
+function syncNights(){if(S.from&&S.to){const d=Math.round((Date.parse(S.to)-Date.parse(S.from))/864e5);if(d>=1)S.nights=d}}
+function dateLine(){return S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)} · ${S.nights} night${S.nights==1?'':'s'}`:`${S.nights} night${S.nights==1?'':'s'}`}
+function renderTicket(){
+  $('tName').textContent=S.name||'Untitled trip';$('tripBtnN').textContent=S.name||'Untitled trip';
+  $('tDates').textContent=dateLine();
+  $('tPeople').textContent=`${act().length} going${ON()?' · online':''}`;
+  $('tPrice').textContent=money(costOf(cur()));
+  const tk=$('ticket');if(S.cover){tk.classList.add('photo');tk.style.backgroundImage=`linear-gradient(#0a0d0bcc,#0a0d0bf2),url("${S.cover}")`}else{tk.classList.remove('photo');tk.style.backgroundImage=''}
+  const v=verdict(),st=$('stamp');st.className='stamp '+v.s;st.textContent=v.t;
+  $('sampleNote').classList.toggle('hide',!D.sample);
+}
+/* ---------- plan ---------- */
+function renderPlan(){
+  $('fName').value=S.name;$('fNights').value=S.nights;$('fFrom').value=S.from;$('fTo').value=S.to;
+  $('fDays').textContent=S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)}: ${S.nights} night${S.nights==1?'':'s'}, ${S.nights+1} days. Nights update from your dates.`:'Pick dates and the nights fill in by themselves.';
+  $('cats').innerHTML=S.cats.map((c,i)=>i===editing?editCard(c,i):`<div class="card"><div class="cat"><h3>${esc(c.n)}</h3><span><span class="num">${money(c.o[c.s][1]*mult(c))}</span> <button class="edit" data-edit="${i}" aria-label="Edit ${esc(c.n)}">Edit</button></span></div>
+  <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div></div>`).join('')
+  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`;
+  if(focusNew){const f=focusNew;focusNew=null;const el=document.querySelector(f);if(el){el.focus();el.select&&el.select()}}
+}
+function editCard(c,i){
+  return `<div class="card fix"><label for="cn${i}">Cost name</label><input id="cn${i}" data-cn="${i}" value="${esc(c.n)}" placeholder="e.g. Shopping">
+  <label for="cu${i}">Price is</label><select id="cu${i}" data-cu="${i}">${[['trip','for the whole trip'],['night','per night'],['day','per day']].map(u=>`<option value="${u[0]}"${c.u===u[0]?' selected':''}>${u[1]}</option>`).join('')}</select>
+  <label>Options (per person)</label>${c.o.map((o,k)=>`<div class="erow"><input data-on="${i},${k}" value="${esc(o[0])}" aria-label="Option name" placeholder="Name it anything"><input data-op="${i},${k}" type="number" inputmode="decimal" min="0" value="${o[1]}" aria-label="Amount"><button class="x" data-del="${i},${k}" aria-label="Remove ${esc(o[0])}"${c.o.length<2?' disabled':''}>×</button></div>`).join('')}
+  <div class="ebtns"><button class="btn small ghost" data-newopt="${i}">+ Add option</button><button class="btn small" data-done>Done</button></div>
+  ${S.cats.length>1?`<button class="x" style="width:100%;font-size:14px;text-decoration:underline" data-delcat="${i}">Remove this whole cost</button>`:''}</div>`;
+}
+function tidy(){S.cats.forEach(c=>{if(!c.n.trim())c.n='Other cost';c.o.forEach((o,k)=>{if(!String(o[0]).trim())o[0]='Option '+(k+1);if(!(o[1]>=0))o[1]=0})})}
+/* ---------- group ---------- */
+function inviteText(){return `Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't${ON()?`, and enter your budget privately in the app. ${inviteLink()?'Join here: '+inviteLink():'Invite code: '+S.remote.code}`:', and enter your budget privately when we meet.'}`}
+function renderGroup(){
+  $('coverBox').style.backgroundImage=S.cover?`linear-gradient(transparent 50%,#0a0d0bcc),url("${S.cover}")`:'';
+  $('gName').textContent=S.name||'Untitled trip';$('gCount').textContent=`${S.people.length} member${S.people.length==1?'':'s'}`;
+  $('waLink').href='https://wa.me/?text='+encodeURIComponent(inviteText());
+  renderOnlineBox();
+  $('memHelp').textContent=ON()?'Everyone enters their own budget privately on their own phone. Nobody, including the admin, can see anyone else\u2019s number.':'Pass the phone round so each person can enter what they can spend privately. Nobody, including the organiser, can see anyone else\u2019s number.';
+  const note=rmBlocked?`<p class="err">${esc(rmBlocked)} is in some expenses on the Spent tab. Remove those first.</p>`:'';rmBlocked=null;
+  $('people').innerHTML=note+(S.people.length?S.people.map((p,i)=>`<div class="mrow"><div class="mtop"><span class="av">${esc((p.n[0]||'?').toUpperCase())}</span>
+    <span class="who"><b>${esc(p.n)}${p.role!=='member'?`<span class="badge lime">${p.role==='admin'?'Admin':'Co-admin'}</span>`:''}${p.sub?`<span class="badge">${esc(p.sub)}</span>`:''}</b><span class="tag ${p.b!=null?'done':''}">${p.b!=null?'Budget locked in':'No budget yet'} · ${p.st?ST[p.st]:'Not answered'}${p.dep?' · Deposit paid':''}</span></span>
+    ${!ON()||p.id===me?`<button class="btn small ${p.b!=null?'ghost':''}" data-p="${i}">${p.b!=null?'Change':'Budget'}</button>`:''}</div>
+    ${!canEdit(p)?'':`<div class="seg" role="group" aria-label="${esc(p.n)} status">${['in','maybe','out'].map(s=>`<button data-st="${i},${s}" aria-pressed="${p.st===s}">${ST[s]}</button>`).join('')}<button data-more="${i}" aria-expanded="${moreOpen===i}">More</button></div>`}
+    ${moreOpen===i?`<div class="mmore"><div><label for="ro${i}">Role</label><select id="ro${i}" data-role="${i}">${[['member','Member'],['co-admin','Co-admin'],['admin','Admin']].map(r=>`<option value="${r[0]}"${p.role===r[0]?' selected':''}>${r[1]}</option>`).join('')}</select></div>
+     <div><label for="sb${i}">Subgroup</label><input id="sb${i}" data-sub="${i}" value="${esc(p.sub)}" placeholder="e.g. Couple, Car 2" maxlength="24"></div>
+     <label class="check"><input type="checkbox" data-dep="${i}"${p.dep?' checked':''}> Deposit paid</label>
+     <button class="x" style="font-size:14px;text-decoration:underline" data-rm="${i}">Remove ${esc(p.n)}</button></div>`:''}</div>`).join(''):'<p class="mute">No one yet. Add the friends who are coming.</p>');
+  const avail=D.friends.filter(f=>!S.people.some(p=>p.n.toLowerCase()===f.toLowerCase()));
+  $('addF').classList.toggle('hide',ON());$('noteForm').classList.toggle('hide',ON()&&!amAdmin());
+  $('friendPick').innerHTML=ON()?'<p class="mute">Friends join this trip with the invite link or code above.</p>':avail.length?`<label>From your friends list</label><div class="chips">${avail.map(f=>`<button class="chip" data-fr="${esc(f)}">+ ${esc(f)}</button>`).join('')}</div>`:'';
+  const subs={};S.people.forEach(p=>{if(p.sub)(subs[p.sub]=subs[p.sub]||[]).push(p.n)});
+  $('subs').innerHTML=Object.keys(subs).length?`<h2>Subgroups</h2><div class="card">${Object.entries(subs).map(([k,v])=>`<div class="bal"><b>${esc(k)}</b><span class="mute">${esc(v.join(', '))}</span></div>`).join('')}</div>`:'';
+  $('notes').innerHTML=S.notes.slice().reverse().map(n=>`<div class="note"><p>${esc(n.t)}</p><div class="shead"><span class="mute">${new Date(n.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span><button class="x" data-dnote="${esc(n.id)}" aria-label="Delete announcement">×</button></div></div>`).join('');
+}
+/* ---------- vote ---------- */
+function renderVote(){
+  const g={in:[],maybe:[],out:[],none:[]};S.people.forEach(p=>g[p.st||'none'].push(p.n));
+  const going=S.people.filter(p=>p.st==='in'),dep=going.filter(p=>p.dep).length;
+  $('commit').innerHTML=`<div class="stats"><div><div class="mute">Going</div><div class="num">${g.in.length}</div></div><div><div class="mute">Deposits paid</div><div class="num">${dep}/${going.length}</div></div></div>
+   ${[['in','Going'],['maybe','Maybe'],['out',"Can't go"],['none','Not answered']].map(([k,l])=>g[k].length?`<div class="bal"><span>${l}</span><span class="mute">${esc(g[k].join(', '))}</span></div>`:'').join('')}
+   <p class="mute">Change anyone's answer or deposit on the Group tab.</p>`;
+  const vs=$('voter'),prev=vs.value;vs.disabled=ON();vs.innerHTML=(ON()?S.people.filter(p=>p.id===me):S.people).map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');if(S.people.some(p=>p.id===prev))vs.value=prev;
+  const vid=vs.value;
+  $('polls').innerHTML=S.polls.map(pl=>`<div class="card"><div class="shead"><h3 style="margin:0">${esc(pl.q)}</h3><button class="x" data-dpoll="${esc(pl.id)}" aria-label="Delete poll">×</button></div>
+   ${pl.opts.map(o=>{const t={in:[],maybe:[],out:[]};Object.entries(o.v).forEach(([pid,v])=>{if(t[v]&&S.people.some(p=>p.id===pid))t[v].push(pname(pid))});
+    return `<div class="opt-v"><b>${esc(o.t)}</b><div class="tally"><span class="pos">${t.in.length} in</span> · <span class="wait">${t.maybe.length} maybe</span> · <span class="neg">${t.out.length} can't</span>${t.in.length?` · ${esc(t.in.join(', '))}`:''}</div>
+    ${vid?`<div class="vote">${[['in','In'],['maybe','Maybe'],['out',"Can't"]].map(([k,l])=>`<button class="${k}" data-vote="${esc(pl.id)},${esc(o.id)},${k}" aria-pressed="${o.v[vid]===k}">${l}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>`).join('')||'<p class="mute">No polls yet.</p>';
+}
+/* ---------- afford ---------- */
+function poolPlan(price){
+  const ps=act();if(ps.some(p=>p.b==null))return null;
+  if(ps.reduce((t,p)=>t+p.b,0)<price*ps.length)return null;
+  const sh=ps.filter(p=>p.b<price).map(p=>[p.id,price-p.b]).sort((a,c)=>c[1]-a[1]);
+  const sp=ps.filter(p=>p.b>price).map(p=>[p.id,p.b-price]).sort((a,c)=>c[1]-a[1]);
+  const out=[];let i=0,j=0;
+  while(i<sh.length&&j<sp.length){const a=Math.min(sh[i][1],sp[j][1]);if(a>0.005)out.push([sp[j][0],sh[i][0],Math.round(a*100)/100]);sh[i][1]-=a;sp[j][1]-=a;if(sh[i][1]<0.005)i++;if(sp[j][1]<0.005)j++}
+  return out;
+}
+function poolCard(price){
+  if(ON())return poolCardOnline(price);
+  const pp=poolPlan(price);
+  if(!pp)return `<div class="card"><p class="mute">Pooling everyone's budgets together isn't enough for this plan either.</p></div>`;
+  if(poolStage===0)return `<h2>Or pool the group budget</h2><div class="card"><p>If friends with spare budget cover the others, this plan fits. Whoever gets covered pays them back later, and it's tracked on the Spent tab.</p>
+    <button class="btn ghost" style="margin-top:10px" data-pool="1">Pool the budget</button></div>`;
+  if(poolStage===1)return `<h2>Or pool the group budget</h2><div class="card fix"><p><b>Pooling isn't private.</b></p><p>To show who covers whom, the app has to reveal the group's total budget, who was short and by how much. Only continue if everyone in the group agrees.</p>
+    <div class="ebtns"><button class="btn small ghost" data-pool="0">Cancel</button><button class="btn small" data-pool="2">Everyone agrees, show it</button></div></div>`;
+  const total=act().reduce((t,p)=>t+p.b,0);
+  return `<h2>Pooled group budget</h2><div class="card fix">
+    <div class="stats"><div><div class="mute">Group can spend</div><div class="num">${money(total)}</div></div><div><div class="mute">Trip costs the group</div><div class="num">${money(price*act().length)}</div></div></div>
+    <p style="margin-top:12px"><b>Who covers whom</b></p>
+    ${pp.map(([l,b,a])=>`<div class="swap"><span><b>${esc(pname(l))}</b> covers <b>${esc(pname(b))}</b></span><span class="pos">${money2(a)}</span></div>`).join('')}
+    <p class="mute">${esc([...new Set(pp.map(x=>pname(x[1])))].join(', '))} pay${new Set(pp.map(x=>x[1])).size===1?'s':''} this back later.</p>
+    <div class="ebtns"><button class="btn small ghost" data-pool="0">Cancel</button><button class="btn small" data-poolsave>Lock it in</button></div></div>`;
+}
+function bestUpgradeRoom(){
+  const L=limit(),base=cur();let best=null;
+  S.cats.forEach((c,i)=>c.o.forEach((o,k)=>{if(k===c.s)return;const sel=[...base];sel[i]=k;const p=costOf(sel);
+    if(p>costOf(base)&&p<=L&&(!best||p>best.p))best={p,t:`${c.n.toLowerCase()} could be ${o[0]} (${money(p)} each)`}}));
+  return best&&best.t;
+}
+function renderCheck(){
+  const v=verdict(),k=known(),n=act().length,price=costOf(cur());
+  const pct=n?Math.round(k.length/n*100):0;let h='';
+  if(v.s==='wait'){
+    $('cHead').textContent='Waiting on the group';
+    h=`<div class="card"><p>${k.length} of ${n} have locked in a budget.</p><div class="meter"><i style="width:${pct}%"></i></div>
+    <p class="mute">The answer appears once everyone going has answered, so no one can work out a number from who answered last. People who can't go aren't counted.</p></div>
+    ${ON()?(v.t==='Checking…'?'<p class="mute">Checking with the group…</p>':'<p class="mute">Each friend enters their budget privately on their own phone.</p>'):'<button class="btn" data-go="group">Pass the phone round</button>'}`;
+  }else if(v.s==='ok'){
+    if(isPooled(price)){$('cHead').textContent='Everyone can go, with pooling';
+      $('cBody').innerHTML=`<div class="card"><p>At <b>${money(price)}</b> each, friends are covering each other. The top-ups are on the Spent tab as money to pay back.</p></div><button class="btn" data-go="spent">See who owes what</button>`;return}
+    $('cHead').textContent='Everyone can afford this trip';
+    const room=ON()?null:bestUpgradeRoom();
+    h=`<div class="card"><p>At <b>${money(price)}</b> each, the plan is inside every person's budget. Book it.</p>${room?`<p class="mute">There's room to upgrade one thing: ${esc(room)}.</p>`:''}</div>`;
+  }else{
+    $('cHead').textContent='Not everyone can afford this yet';
+    const f=ON()?rv.fix:bestFix();
+    if(ON()&&f===undefined)h='<div class="card"><p class="mute">Looking for cheaper swaps that fit everyone…</p></div>';
+    else if(f){h=`<div class="card fix"><p><b>Make ${f.ch===1?'this swap':'these swaps'} and it fits everyone:</b></p>
+      ${f.sel.map((k,i)=>k===S.cats[i].s?'':`<div class="swap"><span>${esc(S.cats[i].n)}</span><span><s>${esc(S.cats[i].o[S.cats[i].s][0])}</s> → <b>${esc(S.cats[i].o[k][0])}</b></span></div>`).join('')}
+      <div class="swap" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>New price each</span><b class="num">${money(f.c)}</b></div>
+      <p class="mute">Saves ${money(price-f.c)} per person.</p></div>
+      <button class="btn sun" id="apply">Use the cheaper plan</button>`;pendingFix=f.sel;
+    }else h=`<div class="card fix"><p><b>Even the cheapest version of every option is over someone's budget.</b></p><p class="mute">Try fewer nights, add cheaper options to the plan, or ask everyone to check their number again.</p></div><button class="btn" data-go="plan">Change the plan</button>`;
+    h+=poolCard(price);
+  }
+  $('cBody').innerHTML=h+`<p class="mute" style="margin-top:14px">The app only ever says "fits" or "doesn't fit". It never shows how many people are over, or by how much, unless the group agrees to pool.</p>`;
+}
+/* ---------- money maths ---------- */
+function owed(x){const r=x.rate||1,o={},sp=x.split,a=x.oa*r;
+  if(sp.type==='items'){(x.items||[]).forEach(it=>{const w=Object.keys(it.who).filter(k=>it.who[k]);w.forEach(id=>o[id]=(o[id]||0)+it.a*r/w.length)});return o}
+  const ids=Object.keys(sp.parts).filter(id=>+sp.parts[id]>0);
+  if(sp.type==='equal')ids.forEach(id=>o[id]=a/ids.length);
+  else if(sp.type==='exact')ids.forEach(id=>o[id]=sp.parts[id]*r);
+  else if(sp.type==='percent')ids.forEach(id=>o[id]=a*sp.parts[id]/100);
+  else if(sp.type==='shares'){const t=ids.reduce((s,id)=>s+ +sp.parts[id],0);ids.forEach(id=>o[id]=a*sp.parts[id]/t)}
+  return o}
+const counts=x=>x.status==='ok'&&x.kind!=='personal';
+function balances(){const b={};S.people.forEach(p=>b[p.id]=0);
+  S.exp.forEach(x=>{if(!counts(x))return;const sg=x.kind==='refund'?-1:1,r=x.rate||1;
+    Object.entries(x.payers).forEach(([id,v])=>{if(id in b)b[id]+=sg*v*r});Object.entries(owed(x)).forEach(([id,v])=>{if(id in b)b[id]-=sg*v})});return b}
+function settlements(b){const cr=[],db=[];Object.entries(b).forEach(([id,v])=>{if(v>0.005)cr.push([id,v]);else if(v<-0.005)db.push([id,-v])});
+  cr.sort((a,c)=>c[1]-a[1]);db.sort((a,c)=>c[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const a=Math.min(db[i][1],cr[j][1]);out.push([db[i][0],cr[j][0],Math.round(a*100)/100]);db[i][1]-=a;cr[j][1]-=a;if(db[i][1]<0.005)i++;if(cr[j][1]<0.005)j++}return out}
+const SPLITN={equal:'equally',exact:'by amounts',percent:'by %',shares:'by shares',items:'by items'};
+function expLine(x){
+  const payers=Object.keys(x.payers).filter(k=>x.payers[k]>0).map(pname).join(' + ');
+  if(x.kind==='settle')return `${esc(pname(Object.keys(x.payers)[0]))} paid ${esc(pname(Object.keys(x.split.parts)[0]))}`;
+  if(x.kind==='cover')return `${esc(pname(Object.keys(x.payers)[0]))} covered ${esc(pname(Object.keys(x.split.parts)[0]))}, to be paid back`;
+  if(x.kind==='personal')return `${esc(payers)} · personal, not split`;
+  if(x.kind==='refund')return `Refund received by ${esc(payers)} · shared back ${SPLITN[x.split.type]}`;
+  const ids=Object.keys(owed(x));
+  return `${esc(payers)} paid · split ${SPLITN[x.split.type]}${x.split.type==='equal'&&ids.length!==S.people.length?' between '+esc(ids.map(pname).join(', ')):''}`;
+}
+function renderSpent(){
+  if(!S.people.length){$('sTop').innerHTML='<div class="card"><p>Add friends on the Group tab first.</p></div>';$('addExp').classList.add('hide');$('sBody').innerHTML='';return}
+  $('addExp').classList.remove('hide');
+  const grp=S.exp.filter(x=>x.status==='ok'&&(x.kind==='exp'||x.kind==='refund'));
+  const total=grp.reduce((t,x)=>t+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1),0),each=total/S.people.length,plan=costOf(cur());
+  const byCat={};grp.forEach(x=>byCat[x.cat||'Other']=(byCat[x.cat||'Other']||0)+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1));
+  $('sTop').innerHTML=`<div class="stats"><div class="card"><div class="mute">Group spent</div><div class="num">${money(total)}</div></div>
+   <div class="card"><div class="mute">Per person vs plan</div><div class="num">${money(each)}</div><div class="mute">of ${money(plan)} planned</div></div></div>
+   <div class="meter" style="margin:12px 0"><i style="width:${Math.min(100,plan?Math.max(0,each)/plan*100:0)}%;${each>plan?'background:var(--bad)':''}"></i></div>
+   ${Object.keys(byCat).length?`<div class="card">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bal"><span>${esc(c)}</span><span class="num">${money2(v)}</span></div>`).join('')}</div>`:''}`;
+  const b=balances(),st=settlements(b);
+  const pend=S.exp.filter(x=>x.status==='pending');
+  const list=arr=>arr.length?arr.map(x=>`<div class="exp" data-open="${esc(x.id)}" style="cursor:pointer"><span><b>${esc(x.w)}${x.status==='pending'?'<span class="badge red">Needs approval</span>':''}${x.ocur&&x.ocur!==S.cur?`<span class="badge">${esc(x.ocur)}${x.oa}</span>`:''}</b><span class="mute">${x.date?esc(fmtD(x.date))+' · ':''}${x.cat?esc(x.cat)+' · ':''}${expLine(x)}</span></span><span class="num ${x.kind==='refund'?'pos':''}">${x.kind==='refund'?'−':''}${money2(x.oa*(x.rate||1))}</span>${x.status==='pending'?`<button class="btn small" data-approve="${esc(x.id)}">OK</button>`:'<span></span>'}</div>`).join(''):'<p class="mute">Nothing here yet.</p>';
+  const main=S.exp.filter(x=>x.kind==='exp'||x.kind==='refund'||x.kind==='cover').slice().reverse();
+  const pers=S.exp.filter(x=>x.kind==='personal').slice().reverse(),hist=S.exp.filter(x=>x.kind==='settle').slice().reverse();
+  $('sBody').innerHTML=`${pend.length?`<h2>Needs approval</h2><p class="mute">These were edited or disputed. They don't count until someone taps OK.</p><div class="card">${list(pend)}</div>`:''}
+  <h2>Settle up</h2><div class="card">${st.length?st.map(([f,t,a])=>`<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button></div>`).join(''):'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.</p></div>
+  <h2>Balances</h2><div class="card">${S.people.map(p=>{const v=b[p.id];return `<div class="bal"><span>${esc(p.n)}</span>${Math.abs(v)<0.005?'<span class="mute">square</span>':v>0?`<span class="pos">gets back ${money2(v)}</span>`:`<span class="neg">owes ${money2(-v)}</span>`}</div>`}).join('')}</div>
+  <h2>Expenses</h2><p class="mute">Tap one to edit, dispute or delete it.</p><div class="card">${list(main.filter(x=>x.status==='ok'))}</div>
+  <h2>Personal expenses</h2><div class="card">${list(pers)}</div>
+  <h2>Payment history</h2><div class="card">${list(hist)}</div>`;
+}
+/* ---------- expense sheet ---------- */
+let F=null;
+function newForm(x){const ids=S.people.map(p=>p.id);
+  if(x){const f={id:x.id,kind:x.kind,w:x.w,cat:x.cat||'Other',date:x.date||today(),oa:x.oa,ocur:x.ocur||S.cur,rate:x.rate||1,rep:1,stype:x.split.type,parts:{},eq:{},items:(x.items||[]).map(it=>({n:it.n,a:it.a,who:{...it.who}})),payers:{},pmode:Object.keys(x.payers).length>1?'multi':'single',payer:Object.keys(x.payers)[0]};
+    ids.forEach(id=>{f.payers[id]=x.payers[id]||'';f.parts[id]=x.split.type==='equal'?'':(x.split.parts[id]||'');f.eq[id]=x.split.type==='equal'?!!x.split.parts[id]:true});
+    if(!f.items.length)f.items=[{n:'',a:'',who:{}}];return f}
+  return{id:null,kind:'exp',w:'',cat:'Food',date:today(),oa:'',ocur:S.cur,rate:1,rep:1,stype:'equal',parts:Object.fromEntries(ids.map(i=>[i,''])),eq:Object.fromEntries(ids.map(i=>[i,true])),items:[{n:'',a:'',who:{}}],payers:Object.fromEntries(ids.map(i=>[i,''])),pmode:'single',payer:ids[0]}}
+const seg=(k,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${k}" data-val="${v}" aria-pressed="${F[k]===v}">${l}</button>`).join('')}</div>`;
+function sumParts(){return S.people.reduce((t,p)=>t+(parseFloat(F.parts[p.id])||0),0)}
+function itemsTotal(){return F.items.reduce((t,it)=>t+(parseFloat(it.a)||0),0)}
+function helper(){const a=F.stype==='items'?itemsTotal():parseFloat(F.oa)||0;
+  if(F.kind==='personal')return '';
+  if(F.stype==='exact'){const l=a-sumParts();return Math.abs(l)<0.005?'All assigned.':`${l>0?'Left to assign':'Over by'} ${F.ocur}${Math.abs(Math.round(l*100)/100)}`}
+  if(F.stype==='percent'){const l=100-sumParts();return Math.abs(l)<0.005?'Adds up to 100%.':`${l>0?'Left':'Over'}: ${Math.abs(Math.round(l*100)/100)}%`}
+  if(F.stype==='items')return `Items add up to ${F.ocur}${Math.round(itemsTotal()*100)/100}.`;
+  return ''}
+function renderSheet(){
+  const ps=S.people,t=F.kind;
+  $('expInner').innerHTML=`<div class="shead"><h2 id="exH">${F.id?'Edit expense':'Add expense'}</h2><button class="x" data-close aria-label="Close">×</button></div>
+  ${seg('kind',[['exp','Group'],['personal','Personal'],['refund','Refund']])}
+  <div class="card">
+   <label for="xW">${t==='refund'?'What was refunded?':'What was it?'}</label><input id="xW" data-f="w" value="${esc(F.w)}" maxlength="60" placeholder="${t==='refund'?'e.g. Cancelled diving trip':'e.g. Dinner at the beach shack'}">
+   <div class="grid2"><div><label for="xC">Category</label><select id="xC" data-f="cat">${CATS.map(c=>`<option${F.cat===c?' selected':''}>${c}</option>`).join('')}</select></div>
+   <div><label for="xD">Date</label><input id="xD" type="date" data-f="date" value="${esc(F.date)}"></div></div>
+   <div class="grid2" style="grid-template-columns:minmax(0,1fr) 96px"><div><label for="xA">Amount</label><input id="xA" type="number" inputmode="decimal" min="0" step="0.01" data-f="oa" value="${F.stype==='items'&&t!=='personal'?Math.round(itemsTotal()*100)/100:esc(F.oa)}"${F.stype==='items'&&t!=='personal'?' readonly':''}></div>
+   <div><label for="xCur">Currency</label><select id="xCur" data-f="ocur" data-re="1">${[...new Set([S.cur,...CURS])].map(c=>`<option${F.ocur===c?' selected':''}>${c}</option>`).join('')}</select></div></div>
+   ${F.ocur!==S.cur?`<label for="xR">Exchange rate: 1 ${esc(F.ocur)} = how many ${esc(S.cur)}?</label><input id="xR" type="number" inputmode="decimal" min="0" step="any" data-f="rate" value="${esc(F.rate)}">`:''}
+  </div>
+  <div class="card"><label>${t==='refund'?'Who received the refund?':'Who paid?'}</label>${t==='personal'?'':seg('pmode',[['single','One person'],['multi','Several people']])}
+   ${F.pmode==='single'||t==='personal'?`<select data-f="payer" aria-label="Paid by">${ps.map(p=>`<option value="${esc(p.id)}"${F.payer===p.id?' selected':''}>${esc(p.n)}</option>`).join('')}</select>`
+   :ps.map(p=>`<div class="prow"><span>${esc(p.n)}</span><input type="number" inputmode="decimal" min="0" step="0.01" data-pay="${esc(p.id)}" value="${esc(F.payers[p.id])}" aria-label="${esc(p.n)} paid"></div>`).join('')}</div>
+  ${t==='personal'?'':`<div class="card"><label>${t==='refund'?'Share the refund back':'Split'}</label>
+   ${seg('stype',[['equal','Equal'],['exact','Amounts'],['percent','%'],['shares','Shares'],['items','Items']])}
+   ${F.stype==='equal'?`<p class="mute">Tap to leave out anyone who wasn't part of it.</p><div class="chips">${ps.map(p=>`<button type="button" class="chip" data-eq="${esc(p.id)}" aria-pressed="${!!F.eq[p.id]}">${esc(p.n)}</button>`).join('')}</div>`
+   :F.stype==='items'?F.items.map((it,i)=>`<div class="item"><div class="prow"><input data-itn="${i}" value="${esc(it.n)}" placeholder="Item, e.g. Pizza" aria-label="Item name"><input type="number" inputmode="decimal" min="0" step="0.01" data-ita="${i}" value="${esc(it.a)}" aria-label="Item price"><button class="x" data-itdel="${i}" aria-label="Remove item"${F.items.length<2?' disabled':''}>×</button></div>
+      <div class="chips">${ps.map(p=>`<button type="button" class="chip" data-itw="${i},${esc(p.id)}" aria-pressed="${!!it.who[p.id]}">${esc(p.n)}</button>`).join('')}</div></div>`).join('')+`<button type="button" class="btn small ghost" data-itadd>+ Add item</button>`
+   :`<p class="mute">${F.stype==='exact'?'Enter what each person owes.':F.stype==='percent'?'Enter each person’s percentage.':'Give each person a number of shares, e.g. 2 for a couple.'}</p>`+ps.map(p=>`<div class="prow"><span>${esc(p.n)}</span><input type="number" inputmode="decimal" min="0" step="any" data-part="${esc(p.id)}" value="${esc(F.parts[p.id])}" aria-label="${esc(p.n)}"></div>`).join('')}
+   <p class="mute" id="xHelp">${esc(helper())}</p></div>`}
+  ${F.id?'':`<div class="card"><label for="xRep">Repeat</label><select id="xRep" data-f="rep">${[1,2,3,4,5,6,7,10,14].map(n=>`<option value="${n}"${+F.rep===n?' selected':''}>${n===1?"Just once":`Every day for ${n} days`}</option>`).join('')}</select></div>`}
+  <p class="err hide" id="xErr"></p>
+  <button class="btn" data-xsave>${F.id?'Save changes':'Add expense'}</button>
+  ${F.id?`<div class="ebtns"><button type="button" class="btn small ghost" data-xdispute>Dispute</button><button type="button" class="btn small ghost" data-xdel>Delete</button></div><p class="mute">Saving changes sends this for approval, so the group can check it.</p>`:''}`;
+}
+function openSheet(x){F=newForm(x);renderSheet();$('expSheet').classList.add('on');$('expSheet').scrollTop=0}
+function closeSheet(){$('expSheet').classList.remove('on');F=null}
+function buildExp(){
+  const w=F.w.trim(),ps=S.people.map(p=>p.id),r=F.ocur===S.cur?1:parseFloat(F.rate);
+  const items=F.stype==='items'&&F.kind!=='personal'?F.items.map(it=>({n:it.n.trim()||'Item',a:parseFloat(it.a)||0,who:{...it.who}})).filter(it=>it.a>0):[];
+  const oa=F.stype==='items'&&F.kind!=='personal'?items.reduce((t,it)=>t+it.a,0):parseFloat(F.oa);
+  if(!w)return 'Say what it was for.';if(!(oa>0))return F.stype==='items'?'Add at least one item with a price.':'Enter an amount.';if(!(r>0))return 'Enter the exchange rate.';
+  let payers={};
+  if(F.pmode==='single'||F.kind==='personal')payers={[F.payer]:oa};
+  else{ps.forEach(id=>{const v=parseFloat(F.payers[id]);if(v>0)payers[id]=v});const s=Object.values(payers).reduce((a,b)=>a+b,0);if(Math.abs(s-oa)>0.01)return `What people paid adds up to ${F.ocur}${Math.round(s*100)/100}, but the amount is ${F.ocur}${oa}.`}
+  let parts={};
+  if(F.kind==='personal')parts={[F.payer]:1};
+  else if(F.stype==='equal'){ps.forEach(id=>{if(F.eq[id])parts[id]=1});if(!Object.keys(parts).length)return 'Pick at least one person to split with.'}
+  else if(F.stype==='items'){if(items.some(it=>!Object.values(it.who).some(Boolean)))return 'Tap who had each item.'}
+  else{ps.forEach(id=>{const v=parseFloat(F.parts[id]);if(v>0)parts[id]=v});const s=Object.values(parts).reduce((a,b)=>a+b,0);
+    if(!s)return 'Fill in at least one person.';
+    if(F.stype==='exact'&&Math.abs(s-oa)>0.01)return `The amounts add up to ${F.ocur}${Math.round(s*100)/100}, not ${F.ocur}${oa}.`;
+    if(F.stype==='percent'&&Math.abs(s-100)>0.01)return `The percentages add up to ${Math.round(s*100)/100}%, not 100%.`}
+  return{kind:F.kind,w,cat:F.cat,date:F.date,oa:Math.round(oa*100)/100,ocur:F.ocur===S.cur?null:F.ocur,rate:r,payers,split:{type:F.kind==='personal'?'equal':F.stype,parts},items}}
+function saveSheet(){const x=buildExp();if(typeof x==='string'){$('xErr').textContent=x;$('xErr').classList.remove('hide');return}
+  if(F.id){const i=S.exp.findIndex(e=>e.id===F.id);S.exp[i]={...S.exp[i],...x,status:'pending'}}
+  else{const n=+F.rep||1;for(let k=0;k<n;k++)S.exp.push({...x,id:uid(),w:n>1?`${x.w} (day ${k+1})`:x.w,date:x.date&&k?addDays(x.date,k):x.date,items:x.items.map(it=>({...it,who:{...it.who}})),status:'ok',t:Date.now()})}
+  closeSheet();render()}
+$('expInner').addEventListener('input',e=>{if(!F)return;const t=e.target,d=t.dataset;
+  if(d.f){F[d.f]=t.value;if(d.f==='oa'){const h=$('xHelp');if(h)h.textContent=helper()}if(d.re||d.f==='rep')renderSheet();return}
+  if(d.pay)F.payers[d.pay]=t.value;else if(d.part)F.parts[d.part]=t.value;else if(d.itn!=null)F.items[+d.itn].n=t.value;
+  else if(d.ita!=null){F.items[+d.ita].a=t.value;const a=$('xA');if(a)a.value=Math.round(itemsTotal()*100)/100}
+  const h=$('xHelp');if(h)h.textContent=helper()});
+$('expInner').addEventListener('change',e=>{const d=e.target.dataset;if(F&&d.f&&e.target.tagName==='SELECT'){F[d.f]=e.target.value;if(d.f==='ocur'&&F.ocur===S.cur)F.rate=1;renderSheet()}});
+$('expInner').addEventListener('click',e=>{if(!F)return;const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.close!=null)return closeSheet();
+  if(d.seg){F[d.seg]=d.val;return renderSheet()}
+  if(d.eq){F.eq[d.eq]=!F.eq[d.eq];t.setAttribute('aria-pressed',F.eq[d.eq]);return}
+  if(d.itw){const[i,id]=d.itw.split(',');F.items[+i].who[id]=!F.items[+i].who[id];t.setAttribute('aria-pressed',F.items[+i].who[id]);return}
+  if(d.itadd!=null){F.items.push({n:'',a:'',who:{}});return renderSheet()}
+  if(d.itdel!=null){F.items.splice(+d.itdel,1);return renderSheet()}
+  if(d.xsave!=null)return saveSheet();
+  if(d.xdispute!=null){const x=S.exp.find(x=>x.id===F.id);if(x)x.status='pending';closeSheet();return render()}
+  if(d.xdel!=null){S.exp=S.exp.filter(x=>x.id!==F.id);closeSheet();return render()}});
+/* ---------- trips sheet ---------- */
+let delArm=null;
+function renderTrips(){
+  $('tripInner').innerHTML=`<div class="shead"><h2 id="trH">Your trips</h2><button class="x" data-tclose aria-label="Close">×</button></div>
+  <div class="card">${D.trips.map(t=>`<div class="exp"><button class="x" style="text-align:left;color:var(--ink);font-size:16px" data-tgo="${esc(t.id)}"><b>${esc(t.name||'Untitled trip')}${t.id===S.id?'<span class="badge lime">Open</span>':''}${t.remote?'<span class="badge">Online</span>':''}</b><span class="mute">${t.from&&t.to?esc(fmtD(t.from)+' to '+fmtD(t.to))+' · ':''}${t.people.length} people</span></button><span></span>
+   ${D.trips.length>1?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">${delArm===t.id?'Sure?':'×'}</button>`:'<span></span>'}</div>`).join('')}</div>
+  <div class="ebtns"><button class="btn small" data-tnew>+ New trip</button><button class="btn small ghost" data-treuse>Reuse this group</button></div>
+  <h2>Join a friend's trip</h2><div class="card"><form id="joinF" autocomplete="off"><label for="myN">Your name</label><input id="myN" value="${esc(D.myName||'')}" maxlength="40" placeholder="What friends call you">
+   <label for="joinC">Invite code</label><input id="joinC" value="${esc(joinPrefill||'')}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off"><button class="btn" style="margin-top:10px">Join trip</button></form></div>
+  <p class="mute">Reuse copies this trip's people and plan into a new trip, with fresh budgets, votes and expenses.</p>
+  <h2>Friends list</h2><p class="mute">Everyone you've added to any trip. Add them to a trip from the Group tab.</p>
+  <div class="card"><div class="chips">${D.friends.map((f,i)=>`<button class="chip" data-fdel="${i}" aria-label="Remove ${esc(f)} from friends">${esc(f)} ×</button>`).join('')||'<span class="mute">No friends yet.</span>'}</div>
+  <form id="frF" class="grid2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><input id="frN" placeholder="Add a friend" aria-label="Friend's name" autocomplete="off"><button class="btn small">Add</button></form></div>`;
+}
+function blankTrip(){return normTrip({name:'',cur:S.cur,nights:3,cats:[{n:'Getting there',u:'trip',o:[['Option 1',0]],s:0},{n:'Stay',u:'night',o:[['Option 1',0]],s:0},{n:'Food',u:'day',o:[['Option 1',0]],s:0},{n:'Activities',u:'trip',o:[['Option 1',0]],s:0}],people:[]})}
+function openTrip(t){S=t;D.cur=t.id;editing=-1;moreOpen=-1;pendingFix=null;poolStage=0;rv={price:null};$('tripSheet').classList.remove('on');show('plan');if(ON()){pullNow();subscribe()}else if(chan&&sb){sb.removeChannel(chan);chan=null}}
+$('tripInner').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tclose!=null)return $('tripSheet').classList.remove('on');
+  if(d.tgo)return openTrip(D.trips.find(x=>x.id===d.tgo));
+  if(d.tdel){if(delArm!==d.tdel){delArm=d.tdel;return renderTrips()}D.trips=D.trips.filter(x=>x.id!==d.tdel);delArm=null;if(S.id===d.tdel)openTrip(D.trips[0]);else{save();renderTrips()}return}
+  if(d.tnew!=null){const t=blankTrip();D.trips.push(t);D.sample=false;return openTrip(t)}
+  if(d.treuse!=null){const t=normTrip(JSON.parse(JSON.stringify({name:(S.name||'Trip')+' again',cur:S.cur,nights:S.nights,cats:S.cats,people:S.people.map(p=>({n:p.n,role:p.role,sub:p.sub}))})));D.trips.push(t);return openTrip(t)}
+  if(d.fdel!=null){D.friends.splice(+d.fdel,1);save();return renderTrips()}});
+$('tripInner').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinF')return joinTrip();const n=$('frN').value;addFriend(n);save();renderTrips();$('frN').focus()});
+$('tripBtn').addEventListener('click',()=>{delArm=null;renderTrips();$('tripSheet').classList.add('on')});
+/* ---------- routing + events ---------- */
+let view='plan',pendingFix=null,poolStage=0,rmBlocked=null,editing=-1,focusNew=null,moreOpen=-1;
+const VIEWS=['plan','group','vote','check','spent'];
+function show(v){view=v;poolStage=0;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
+function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
+  ({plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+document.querySelector('main').addEventListener('click',e=>{
+  const q=s=>e.target.closest(s);let t;
+  if(t=q('[data-addopt]')){const i=+t.dataset.addopt;S.cats[i].o.push(['',0]);S.cats[i].s=S.cats[i].o.length-1;editing=i;focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
+  if(t=q('[data-edit]')){editing=+t.dataset.edit;return render()}
+  if(t=q('[data-newopt]')){const i=+t.dataset.newopt;S.cats[i].o.push(['',0]);focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
+  if(t=q('[data-del]')){const[i,k]=t.dataset.del.split(',').map(Number),c=S.cats[i];if(c.o.length<2)return;c.o.splice(k,1);if(c.s>=k&&c.s>0)c.s--;return render()}
+  if(q('[data-done]')){tidy();editing=-1;return render()}
+  if(t=q('[data-delcat]')){S.cats.splice(+t.dataset.delcat,1);editing=-1;return render()}
+  if(q('[data-addcat]')){tidy();S.cats.push({n:'',u:'trip',o:[['',0]],s:0});editing=S.cats.length-1;focusNew=`#cn${editing}`;return render()}
+  if(t=q('.opt')){S.cats[t.dataset.c].s=+t.dataset.k;return render()}
+  if(t=q('[data-go]'))return show(t.dataset.go);
+  if(t=q('[data-p]'))return openCover(+t.dataset.p);
+  if(t=q('[data-st]')){const[i,s]=t.dataset.st.split(',');const p=S.people[+i];p.st=p.st===s?null:s;return render()}
+  if(t=q('[data-more]')){moreOpen=moreOpen===+t.dataset.more?-1:+t.dataset.more;return render()}
+  if(t=q('[data-rm]')){const pp=S.people[+t.dataset.rm];if(S.exp.some(x=>pp.id in x.payers||pp.id in x.split.parts||(x.items||[]).some(it=>it.who[pp.id]))){rmBlocked=pp.n;return render()}S.people.splice(+t.dataset.rm,1);moreOpen=-1;return render()}
+  if(t=q('[data-fr]')){S.people.push({id:uid(),n:t.dataset.fr,b:null,st:null,role:'member',sub:'',dep:false});return render()}
+  if(t=q('[data-dnote]')){S.notes=S.notes.filter(n=>n.id!==t.dataset.dnote);return render()}
+  if(t=q('[data-vote]')){const[pid,oid,v]=t.dataset.vote.split(','),me=$('voter').value,o=S.polls.find(p=>p.id===pid).opts.find(o=>o.id===oid);if(o.v[me]===v)delete o.v[me];else o.v[me]=v;return render()}
+  if(t=q('[data-dpoll]')){S.polls=S.polls.filter(p=>p.id!==t.dataset.dpoll);return render()}
+  if(t=q('[data-pool]')){poolStage=+t.dataset.pool;return render()}
+  if(q('[data-goonline]'))return goOnline();
+  if(q('[data-agree]'))return agreePool();
+  if(q('[data-showpool]'))return showPool();
+  if(q('[data-chatsend]'))return sendChat();
+  if(q('[data-copycode]')){const tx=inviteLink()||S.remote.code;navigator.clipboard&&navigator.clipboard.writeText(tx).then(()=>toast('Copied'),()=>toast(tx));return}
+  if(q('[data-poolsave]')){const price=costOf(cur()),pp=ON()?poolRows:poolPlan(price);if(!pp||!pp.length)return;
+    S.exp=S.exp.filter(x=>x.kind!=='cover');pp.forEach(([l,b,a])=>S.exp.push({id:uid(),kind:'cover',w:'Trip budget top-up',cat:'Other',date:today(),oa:a,ocur:null,rate:1,payers:{[l]:a},split:{type:'exact',parts:{[b]:a}},items:[],status:'ok',t:Date.now(),poolPrice:price,poolN:act().length}));
+    poolStage=0;return render()}
+  if(t=q('[data-approve]')){e.stopPropagation();const x=S.exp.find(x=>x.id===t.dataset.approve);if(x)x.status='ok';return render()}
+  if(t=q('[data-settle]')){const[f,to,a]=t.dataset.settle.split('|');S.exp.push({id:uid(),kind:'settle',w:'Settled up',cat:'Other',date:today(),oa:+a,ocur:null,rate:1,payers:{[f]:+a},split:{type:'exact',parts:{[to]:+a}},items:[],status:'ok',t:Date.now()});return render()}
+  if(t=q('[data-open]'))return openSheet(S.exp.find(x=>x.id===t.dataset.open));
+  if(q('#apply')&&pendingFix){pendingFix.forEach((k,i)=>S.cats[i].s=k);pendingFix=null;return render()}
+});
+$('addExp').addEventListener('click',()=>openSheet(null));
+$('cats').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.cn!=null)S.cats[+d.cn].n=t.value;
+  else if(d.on){const[i,k]=d.on.split(',').map(Number);S.cats[i].o[k][0]=t.value}
+  else if(d.op){const[i,k]=d.op.split(',').map(Number);S.cats[i].o[k][1]=Math.max(0,parseFloat(t.value)||0)}
+  else return;renderTicket();save()});
+$('cats').addEventListener('change',e=>{if(e.target.dataset.cu!=null){S.cats[+e.target.dataset.cu].u=e.target.value;renderTicket();save()}});
+$('people').addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.role!=null)S.people[+d.role].role=e.target.value;else if(d.sub!=null)S.people[+d.sub].sub=e.target.value.trim();else if(d.dep!=null)S.people[+d.dep].dep=e.target.checked;else return;render()});
+$('fName').addEventListener('input',e=>{S.name=e.target.value;renderTicket();save()});
+const onDates=()=>{S.from=$('fFrom').value;S.to=$('fTo').value;if(S.from&&S.to&&S.to<=S.from){S.to=addDays(S.from,1);}syncNights();render()};
+$('fFrom').addEventListener('change',()=>{if($('fFrom').value&&!$('fTo').value)$('fTo').value=addDays($('fFrom').value,S.nights);onDates()});
+$('fTo').addEventListener('change',onDates);
+$('fNights').addEventListener('change',e=>{S.nights=Math.max(1,Math.min(60,+e.target.value||1));if(S.from)S.to=addDays(S.from,S.nights);render()});
+$('cur').addEventListener('change',e=>{S.cur=e.target.value;render()});
+$('voter').addEventListener('change',renderVote);
+$('addF').addEventListener('submit',e=>{e.preventDefault();const n=$('addN').value.trim();if(!n)return;S.people.push({id:uid(),n,b:null,st:null,role:S.people.length?'member':'admin',sub:'',dep:false});addFriend(n);$('addN').value='';render()});
+$('notePost').addEventListener('click',()=>{const t=$('noteIn').value.trim();if(!t)return;S.notes.push({id:uid(),t,ts:Date.now()});$('noteIn').value='';render()});
+$('pollF').addEventListener('submit',e=>{e.preventDefault();const q=$('pollQ').value.trim(),o=$('pollO').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const err=!q?'Write a question.':o.length<2?'Add at least two options, one per line.':'';$('pollErr').textContent=err;$('pollErr').classList.toggle('hide',!err);if(err)return;
+  S.polls.push({id:uid(),q,opts:o.slice(0,8).map(t=>({id:uid(),t,v:{}}))});$('pollQ').value='';$('pollO').value='';render()});
+$('copyInv').addEventListener('click',async()=>{const t=inviteText();try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='Invite copied. Paste it in your group chat.'}catch(err){$('copyMsg').textContent=t}});
+$('coverIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.cover=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(url);render()};img.src=url;e.target.value=''});
+let who=-1;
+function openCover(i){who=i;const n=S.people[i].n;$('cvH').textContent=`Pass the phone to ${n}`;$('cvName').textContent=n;
+  $('cvStep1').classList.toggle('hide',ON());$('cvStep2').classList.toggle('hide',!ON());$('cvIn').value='';$('cover').classList.add('on');(ON()?$('cvIn'):$('cvGo')).focus()}
+const closeCover=()=>{$('cover').classList.remove('on');$('cvIn').value='';who=-1};
+$('cvGo').addEventListener('click',()=>{$('cvStep1').classList.add('hide');$('cvStep2').classList.remove('hide');$('cvIn').focus()});
+$('cvCancel1').addEventListener('click',closeCover);$('cvCancel2').addEventListener('click',closeCover);
+$('cvSave').addEventListener('click',async()=>{const v=parseFloat($('cvIn').value);if(!(v>=0)){$('cvIn').focus();return}
+  if(ON()){closeCover();try{await sbInit();const r=await sb.rpc('set_budget',{t:S.remote.id,amount:v});if(r.error)throw r.error;rv.price=null;toast('Budget locked in. Nobody can see it.')}catch(e){toast(errMsg(e))}return pullNow()}
+  S.people[who].b=v;closeCover();render()});
+$('cvIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('cvSave').click()});
+/* ---------- online (Supabase) ---------- */
+const SB_URL='https://emdriikxkxkqtpyhfsdx.supabase.co',SB_KEY='sb_publishable_2Q173Uri1iQgSuNKaYY9xQ_pqMK4aEF',WEB_HOME='https://mayurgayatrimgag-byte.github.io/fairshare/',WEB_URL=location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):WEB_HOME;
+let sb=null,me=null,chan=null,rv={price:null},poolRows=null,joinPrefill='',pushT=null,pushing=false,pullT=null,rvT=null;
+function ON(){return !!(S&&S.remote)}
+const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
+let toastT=null;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3500)}
+const online=()=>!!(SB_KEY&&window.supabase);
+async function sbInit(){if(sb&&me)return sb;if(!online())throw new Error('Online trips need the app version with Supabase set up.');
+  sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  me=session.user.id;return sb}
+function amAdmin(){return ON()&&S.people.some(p=>p.id===me&&p.role!=='member')}
+function canEdit(p){return !ON()||p.id===me||amAdmin()}
+const inviteLink=()=>ON()&&WEB_URL?`${WEB_URL}#join-${S.remote.code}`:'';
+function snap(t){return{trip:JSON.stringify([t.name,t.from,t.to,t.nights,t.cur,t.cats,t.cover]),
+  people:Object.fromEntries(t.people.map(p=>[p.id,JSON.stringify([p.st,p.role,p.sub,p.dep])])),
+  exp:Object.fromEntries(t.exp.map(x=>[x.id,JSON.stringify(x)])),polls:t.polls.map(p=>p.id),
+  votes:Object.fromEntries(t.polls.flatMap(p=>p.opts.filter(o=>o.v[me]).map(o=>[p.id+'|'+o.id,o.v[me]]))),notes:t.notes.map(n=>n.id)}}
+async function pull(t){const id=t.remote.id;
+  const rs=await Promise.all([sb.from('trips').select('*').eq('id',id).single(),sb.from('members').select('*').eq('trip_id',id).order('joined_at'),
+    sb.from('expenses').select('*').eq('trip_id',id).order('created_at'),sb.from('polls').select('*,votes(*)').eq('trip_id',id).order('created_at'),
+    sb.from('messages').select('*').eq('trip_id',id).order('created_at',{ascending:false}).limit(200)]);
+  for(const r of rs)if(r.error)throw r.error;const[tr,mem,ex,pl,ms]=rs.map(r=>r.data);
+  t.name=tr.name;t.from=tr.date_from||'';t.to=tr.date_to||'';t.nights=tr.nights;t.cur=tr.currency;if(Array.isArray(tr.plan)&&tr.plan.length)t.cats=tr.plan;t.cover=tr.cover_url||null;t.remote.code=tr.invite_code;
+  t.people=mem.map(m=>({id:m.user_id,n:m.name,b:m.has_budget?0:null,st:m.status,role:m.role,sub:m.subgroup,dep:m.deposit_paid,consent:m.pool_consent}));
+  t.exp=ex.map(r=>({...normExp(r.data),id:r.id,kind:r.kind,status:r.status}));
+  t.polls=pl.map(p=>({id:p.id,q:p.question,opts:(p.options||[]).map(o=>({id:o.id,t:o.t,v:Object.fromEntries((p.votes||[]).filter(v=>v.option_id===o.id).map(v=>[v.user_id,v.answer]))}))}));
+  t.notes=ms.filter(m=>m.is_announcement).reverse().map(m=>({id:m.id,t:m.body,ts:Date.parse(m.created_at),by:m.user_id}));
+  t.chat=ms.filter(m=>!m.is_announcement).map(m=>({id:m.id,t:m.body,ts:Date.parse(m.created_at),by:m.user_id}));
+  t.base=snap(t)}
+async function pullNow(){if(!ON())return;if(pushT||pushing)return soonPull();const t=S;try{await sbInit();await pull(t)}catch(e){toast(errMsg(e))}if(t===S){render(true)}}
+function soonPull(){clearTimeout(pullT);pullT=setTimeout(()=>{if(pushT||pushing)return soonPull();pullNow()},600)}
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(pushDiff,500)}
+async function pushDiff(){pushT=null;const t=S;if(!t.remote||!t.base)return;if(pushing)return schedulePush();pushing=true;
+  try{await sbInit();const a=t.base,b=snap(t),id=t.remote.id,ops=[];
+    if(a.trip!==b.trip)ops.push(sb.from('trips').update({name:t.name,date_from:t.from||null,date_to:t.to||null,nights:t.nights,currency:t.cur,plan:t.cats,cover_url:t.cover}).eq('id',id));
+    t.people.forEach(p=>{if(a.people[p.id]&&a.people[p.id]!==b.people[p.id])ops.push(sb.from('members').update({status:p.st,role:p.role,subgroup:p.sub,deposit_paid:p.dep}).eq('trip_id',id).eq('user_id',p.id))});
+    Object.keys(a.people).forEach(pid=>{if(!b.people[pid])ops.push(sb.from('members').delete().eq('trip_id',id).eq('user_id',pid))});
+    t.exp.forEach(x=>{const row={kind:x.kind,status:x.status,data:x,updated_at:new Date().toISOString()};
+      if(!a.exp[x.id])ops.push(sb.from('expenses').insert({id:x.id,trip_id:id,...row}));else if(a.exp[x.id]!==b.exp[x.id])ops.push(sb.from('expenses').update(row).eq('id',x.id))});
+    Object.keys(a.exp).forEach(eid=>{if(!b.exp[eid])ops.push(sb.from('expenses').delete().eq('id',eid))});
+    t.polls.forEach(p=>{if(!a.polls.includes(p.id))ops.push(sb.from('polls').insert({id:p.id,trip_id:id,question:p.q,options:p.opts.map(o=>({id:o.id,t:o.t}))}))});
+    a.polls.forEach(pid=>{if(!b.polls.includes(pid))ops.push(sb.from('polls').delete().eq('id',pid))});
+    Object.entries(b.votes).forEach(([k,v])=>{if(a.votes[k]!==v){const[pl,o]=k.split('|');ops.push(sb.from('votes').upsert({poll_id:pl,option_id:o,user_id:me,answer:v}))}});
+    Object.keys(a.votes).forEach(k=>{if(!b.votes[k]){const[pl,o]=k.split('|');ops.push(sb.from('votes').delete().eq('poll_id',pl).eq('option_id',o).eq('user_id',me))}});
+    t.notes.forEach(n=>{if(!a.notes.includes(n.id))ops.push(sb.from('messages').insert({id:n.id,trip_id:id,body:n.t,is_announcement:true}))});
+    a.notes.forEach(nid=>{if(!b.notes.includes(nid))ops.push(sb.from('messages').delete().eq('id',nid))});
+    t.base=b;if(!ops.length)return;
+    const res=await Promise.all(ops);const bad=res.find(r=>r&&r.error);if(bad)throw bad.error;
+    if(a.trip!==b.trip)rv.price=null;
+  }catch(e){toast("Couldn't save: "+errMsg(e));setTimeout(pullNow,300)}finally{pushing=false}}
+function subscribe(){if(!sb||!ON())return;if(chan){sb.removeChannel(chan);chan=null}const id=S.remote.id;
+  chan=sb.channel('trip-'+id);['members','expenses','messages'].forEach(tb=>chan.on('postgres_changes',{event:'*',schema:'public',table:tb,filter:'trip_id=eq.'+id},soonPull));
+  chan.on('postgres_changes',{event:'*',schema:'public',table:'votes'},soonPull);chan.subscribe()}
+setInterval(()=>{if(ON()&&!document.hidden)soonPull()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON())soonPull()});
+function refreshVerdict(){clearTimeout(rvT);rvT=setTimeout(doVerdict,300)}
+async function doVerdict(){if(!ON())return;const price=costOf(cur()),t=S,r={price,v:'err',fix:undefined};
+  try{await sbInit();const q=await sb.rpc('trip_verdict',{t:t.remote.id,price});if(q.error)throw q.error;r.v=q.data;if(q.data!=='no')r.fix=null;
+    if(t!==S)return;rv=r;renderTicket();if(view==='check')renderCheck();
+    if(q.data==='no'){
+      if(S.cats.reduce((n,c)=>n*c.o.length,1)>20000){r.fix=null}else{
+      const base=cur(),cands=[];
+      const walk=(i,sel)=>{if(i===S.cats.length){const c=costOf(sel);if(c<price)cands.push({sel:[...sel],c,ch:sel.filter((v,j)=>v!==base[j]).length});return}for(let k=0;k<S.cats[i].o.length;k++){sel[i]=k;walk(i+1,sel)}};
+      walk(0,[]);const P=[...new Set(cands.map(c=>c.c))].sort((a,b)=>a-b);
+      const fits=async c=>{const z=await sb.rpc('trip_verdict',{t:t.remote.id,price:c});if(z.error)throw z.error;return z.data==='ok'};
+      let best=-1;if(P.length&&await fits(P[0])){let lo=0,hi=P.length-1;best=0;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(await fits(P[mid])){lo=mid;best=mid}else hi=mid-1}best=lo}
+      r.fix=best<0?null:cands.filter(c=>c.c<=P[best]).sort((a,b)=>a.ch-b.ch||b.c-a.c)[0]}}
+  }catch(e){toast(errMsg(e));if(r.fix===undefined)r.fix=null}
+  if(t!==S||rv!==r&&rv.price===price&&r.v==='err')return;rv=r;renderTicket();if(view==='check')renderCheck()}
+function poolCardOnline(price){
+  const ps=act(),agreed=ps.filter(p=>p.consent),mine=ps.find(p=>p.id===me);
+  if(poolStage===0)return `<h2>Or pool the group budget</h2><div class="card"><p>Friends with spare budget could cover the others, and get paid back later on the Spent tab.</p><button class="btn ghost" style="margin-top:10px" data-pool="1">Pool the budget</button></div>`;
+  if(poolStage===2&&Array.isArray(poolRows)){const pp=poolRows;
+    if(!pp.length)return `<div class="card"><p class="mute">Pooling everyone's budgets together isn't enough for this plan either.</p></div>`;
+    return `<h2>Pooled group budget</h2><div class="card fix"><p><b>Who covers whom</b></p>${pp.map(([l,b,a])=>`<div class="swap"><span><b>${esc(pname(l))}</b> covers <b>${esc(pname(b))}</b></span><span class="pos">${money2(a)}</span></div>`).join('')}
+    <div class="ebtns"><button class="btn small ghost" data-pool="0">Cancel</button><button class="btn small" data-poolsave>Lock it in</button></div></div>`}
+  return `<h2>Or pool the group budget</h2><div class="card fix"><p><b>Pooling isn't private.</b></p><p>It shows who was short and who covers them. Each person going has to agree on their own phone. ${agreed.length} of ${ps.length} agreed${agreed.length?': '+esc(agreed.map(p=>p.n).join(', ')):''}.</p>
+    <div class="ebtns"><button class="btn small ghost" data-pool="0">Cancel</button>${mine&&!mine.consent?'<button class="btn small" data-agree>I agree</button>':''}${agreed.length===ps.length?'<button class="btn small" data-showpool>Show who covers whom</button>':''}</div></div>`}
+async function agreePool(){try{await sbInit();const r=await sb.rpc('agree_to_pool',{t:S.remote.id});if(r.error)throw r.error}catch(e){toast(errMsg(e))}pullNow()}
+async function showPool(){try{await sbInit();const r=await sb.rpc('pool_plan',{t:S.remote.id,price:costOf(cur())});if(r.error)throw r.error;poolRows=(r.data||[]).map(x=>[x.lender,x.borrower,+x.amount]);poolStage=2;render()}catch(e){toast(errMsg(e))}}
+function renderOnlineBox(){const box=$('online');
+  if(!ON()){box.innerHTML=online()?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p><b>Share this trip online</b></p><p class="mute">Makes an online copy of this plan. Friends join with a link or code on their own phones, and budgets stay private.</p>
+    <label for="onN">Your name</label><input id="onN" value="${esc(D.myName||'')}" maxlength="40"><button class="btn small" style="margin-top:8px" data-goonline>Create online trip</button></div>`:'';$('chatBox').innerHTML='';return}
+  const link=inviteLink();let qr='';try{if(window.qrcode){const q=window.qrcode(0,'M');q.addData(link||S.remote.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(e){}
+  box.innerHTML=`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p class="mute" style="text-align:center">Invite code</p><div class="code">${esc(S.remote.code)}</div>${qr?`<div class="qr" aria-label="QR code to join">${qr}</div>`:''}
+    <button class="btn small ghost" style="width:100%" data-copycode>Copy ${link?'invite link':'code'}</button></div>`;
+  $('chatBox').innerHTML=`<h2>Group chat</h2><div class="card"><div class="chatlist">${(S.chat||[]).map(m=>`<div class="msg ${m.by===me?'mine':''}"><b>${esc(pname(m.by))}</b> <span class="mute">${new Date(m.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span><p>${esc(m.t)}</p></div>`).join('')||'<p class="mute">No messages yet.</p>'}</div>
+    <div class="grid2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><input id="chatIn" placeholder="Message the group" maxlength="1000" aria-label="Message"><button class="btn small" data-chatsend>Send</button></div></div>`}
+async function sendChat(){const v=$('chatIn').value.trim();if(!v)return;try{await sbInit();const r=await sb.from('messages').insert({trip_id:S.remote.id,body:v});if(r.error)throw r.error;$('chatIn').value=''}catch(e){toast(errMsg(e))}pullNow()}
+async function goOnline(){const name=$('onN').value.trim();if(!name){toast('Add your name first');return}D.myName=name;
+  try{await sbInit();const r=await sb.rpc('create_trip',{trip_name:S.name,my_name:name});if(r.error)throw r.error;const tr=r.data;
+    const u=await sb.from('trips').update({date_from:S.from||null,date_to:S.to||null,nights:S.nights,currency:S.cur,plan:S.cats,cover_url:S.cover}).eq('id',tr.id);if(u.error)throw u.error;
+    const t=normTrip({name:S.name,cur:S.cur,nights:S.nights,cats:JSON.parse(JSON.stringify(S.cats)),people:[]});t.remote={id:tr.id,code:tr.invite_code};D.trips.push(t);D.sample=false;
+    await pull(t);openTrip(t);show('group');toast('Online trip created. Share the invite.')}catch(e){toast(errMsg(e))}}
+async function joinTrip(){const name=$('myN').value.trim(),code=$('joinC').value.trim().toLowerCase().replace(/^.*join-/,'');
+  if(!name)return toast('Add your name first');if(!code)return toast('Enter the invite code');D.myName=name;
+  try{await sbInit();const r=await sb.rpc('join_trip',{code,my_name:name});if(r.error)throw r.error;
+    let t=D.trips.find(x=>x.remote&&x.remote.id===r.data);if(!t){t=normTrip({name:'',people:[]});t.remote={id:r.data,code};D.trips.push(t)}
+    D.sample=false;await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'))}catch(e){toast(errMsg(e))}}
+{const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1];setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
+render();
+if(ON())sbInit().then(()=>{pullNow();subscribe()}).catch(e=>toast(errMsg(e)));
+if('serviceWorker' in navigator&&location.protocol==='https:'&&WEB_URL)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
