@@ -734,7 +734,7 @@ function renderTrips(){
    ${D.trips.length>1?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">${delArm===t.id?'Sure?':'×'}</button>`:'<span></span>'}</div>`).join('')}</div>
   <div class="ebtns"><button class="btn small" data-tnew>+ New trip</button><button class="btn small ghost" data-treuse>Reuse this group</button></div>
   <h2>Join a friend's trip</h2>${joinBanner()}<div class="card"><form id="joinF" autocomplete="off"><label for="myN">Your name</label><input id="myN" value="${esc(D.myName||'')}" maxlength="40" placeholder="What friends call you">
-   <label for="joinC">Invite code</label><input id="joinC" value="${esc(joinPrefill||'')}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off"><button class="btn" style="margin-top:10px">Join trip</button></form></div>
+   <label for="joinC">Invite code</label><input id="joinC" value="${esc(joinPrefill||'')}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off"><button class="btn" style="margin-top:10px">Join trip</button></form>${online()?linkForm('tLink'):''}</div>
   <p class="mute">Reuse copies this trip's people and plan into a new trip, with fresh budgets, votes and expenses.</p>
   <h2>Friends list</h2><p class="mute">Everyone you've added to any trip. Add them to a trip from the Group tab.</p>
   <div class="card"><div class="chips">${D.friends.map((f,i)=>`<button class="chip" data-fdel="${i}" aria-label="Remove ${esc(f)} from friends">${esc(f)} ×</button>`).join('')||'<span class="mute">No friends yet.</span>'}</div>
@@ -761,6 +761,7 @@ function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
+  if(t=q('[data-mklink]'))return makeLinkCode();
   if(t=q('[data-upion]')){D.upiOn=!D.upiOn;return render()}
   if(t=q('[data-upisave]'))return saveUpi(t.dataset.upisave);
   if(t=q('[data-copy]')){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('UPI ID copied'),()=>toast(v));return}
@@ -847,7 +848,7 @@ const online=()=>!!(SB_KEY&&window.supabase);
 async function sbInit(){if(sb&&me)return sb;if(!online())throw new Error('Online trips need the app version with Supabase set up.');
   sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
-  me=session.user.id;return sb}
+  me=session.user.id;try{const w=await sb.rpc('whoami');if(!w.error&&w.data)me=w.data}catch(e){}return sb}
 function amAdmin(){return ON()&&S.people.some(p=>p.id===me&&p.role!=='member')}
 function canEdit(p){return !ON()||p.id===me||amAdmin()}
 const APK_URL=WEB_HOME+'FairShare.apk',IN_APP=location.protocol==='file:',IS_ANDROID=/Android/i.test(navigator.userAgent);
@@ -919,12 +920,32 @@ function poolCardOnline(price){
     <div class="ebtns"><button class="btn small ghost" data-pool="0">Cancel</button>${mine&&!mine.consent?'<button class="btn small" data-agree>I agree</button>':''}${agreed.length===ps.length?'<button class="btn small" data-showpool>Show who covers whom</button>':''}</div></div>`}
 async function agreePool(){try{await sbInit();const r=await sb.rpc('agree_to_pool',{t:S.remote.id});if(r.error)throw r.error}catch(e){toast(errMsg(e))}pullNow()}
 async function showPool(){try{await sbInit();const r=await sb.rpc('pool_plan',{t:S.remote.id,price:costOf(cur())});if(r.error)throw r.error;poolRows=(r.data||[]).map(x=>[x.lender,x.borrower,+x.amount]);poolStage=2;render()}catch(e){toast(errMsg(e))}}
+let linkCode=null,linkT=null;
+async function makeLinkCode(){try{await sbInit();const r=await sb.rpc('new_link_code');if(r.error)throw r.error;linkCode={c:r.data,exp:Date.now()+600000};clearTimeout(linkT);linkT=setTimeout(()=>{linkCode=null;if(view==='group')render(true)},600000);render(true)}
+  catch(e){toast(/new_link_code/.test(String(e&&e.message))?'Device linking isn’t set up on the server yet. Ask the trip owner to run devices.sql.':errMsg(e))}}
+function linkBox(){const c=linkCode&&linkCode.exp>Date.now()?linkCode.c:null;
+  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0"><b>Use Fair Share on another device</b></p><p class="mute" style="margin:4px 0 8px">Same you on your phone and laptop. Get a one-time code here, then on the other device open Fair Share or the invite link and tap "Already joined on another device?".</p>
+   ${c?`<div class="code">${esc(c.slice(0,5))}-${esc(c.slice(5))}</div><p class="mute" style="text-align:center;margin:4px 0 0">Works once, for 10 minutes. Don't share it: it lets a device act as you.</p>`:`<button class="btn small ghost" style="width:100%" data-mklink>Get a link code</button>`}</div>`}
+function linkForm(id){return `<details class="pcat wlink"><summary>Already joined on another device?</summary><p class="mute" style="margin:6px 0">On the device you already use, open the trip, go to Group and tap "Get a link code". Then type the code here.</p>
+  <form data-linkf="${id}" autocomplete="off"><label for="${id}">Link code</label><div class="row2"><input id="${id}" placeholder="e.g. 7F3A9-C21B4" autocapitalize="characters" autocomplete="off" maxlength="14"><button class="btn small">Link</button></div></form></details>`}
+async function linkDevice(code){code=(code||'').replace(/[^0-9a-z]/gi,'').toUpperCase();if(code.length<10)return toast('Enter the 10-character code from your other device');
+  try{await sbInit();const r=await sb.rpc('redeem_link_code',{code});if(r.error)throw r.error;
+    if(!r.data)return toast('That code is wrong or has expired. Make a new one on your other device.');
+    me=r.data;const q=await sb.from('trips').select('id,invite_code,name').order('created_at');if(q.error)throw q.error;
+    if(!q.data.length)return toast('Linked, but you are not in any trips yet.');
+    let open=null;for(const tr of q.data){let t=D.trips.find(x=>x.remote&&x.remote.id===tr.id);if(!t){t=normTrip({name:tr.name||'',people:[]});t.remote={id:tr.id,code:tr.invite_code};D.trips.push(t)}
+      try{await pull(t)}catch(e){}if(!open||tr.invite_code===joinPrefill)open=t}
+    const mine=open.people.find(p=>p.id===me);if(mine)D.myName=mine.n;
+    D.sample=false;D.welcomed=true;closeWelcome();joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(open);
+    toast(`This device is linked${mine?' as '+mine.n:''}. ${q.data.length} trip${q.data.length>1?'s':''} added.`)}
+  catch(e){toast(/redeem_link_code/.test(String(e&&e.message))?'Device linking isn’t set up on the server yet. Ask the trip owner to run devices.sql.':errMsg(e))}}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-linkf]');if(!f)return;e.preventDefault();e.stopPropagation();linkDevice($(f.dataset.linkf).value)},true);
 function renderOnlineBox(){const box=$('online');
   if(!ON()){box.innerHTML=online()?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p><b>Share this trip online</b></p><p class="mute">Makes an online copy of this plan. Friends join with a link or code on their own phones, and budgets stay private.</p>
     <label for="onN">Your name</label><input id="onN" value="${esc(D.myName||'')}" maxlength="40"><button class="btn small" style="margin-top:8px" data-goonline>Create online trip</button></div>`:'';$('chatBox').innerHTML='';return}
   const link=inviteLink();let qr='';try{if(window.qrcode){const q=window.qrcode(0,'M');q.addData(link||S.remote.code);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(e){}
   box.innerHTML=`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p class="mute" style="text-align:center">Invite code</p><div class="code">${esc(S.remote.code)}</div>${qr?`<div class="qr" aria-label="QR code to join">${qr}</div>`:''}
-    <button class="btn small ghost" style="width:100%" data-copycode>Copy ${link?'invite link':'code'}</button></div>`;
+    <button class="btn small ghost" style="width:100%" data-copycode>Copy ${link?'invite link':'code'}</button></div>${linkBox()}`;
   $('chatBox').innerHTML=`<h2>Group chat</h2><div class="card"><div class="chatlist">${(S.chat||[]).map(m=>`<div class="msg ${m.by===me?'mine':''}"><b>${esc(pname(m.by))}</b> <span class="mute">${new Date(m.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span><p>${esc(m.t)}</p></div>`).join('')||'<p class="mute">No messages yet.</p>'}</div>
     <div class="grid2" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><input id="chatIn" placeholder="Message the group" maxlength="1000" aria-label="Message"><button class="btn small" data-chatsend>Send</button></div></div>`}
 async function sendChat(){const v=$('chatIn').value.trim();if(!v)return;try{await sbInit();const r=await sb.from('messages').insert({trip_id:S.remote.id,body:v});if(r.error)throw r.error;$('chatIn').value=''}catch(e){toast(errMsg(e))}pullNow()}
@@ -953,7 +974,7 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
     <label for="wName">Your name</label><input id="wName" maxlength="40" value="${esc(D.myName||'')}" placeholder="What friends call you" autocomplete="given-name">
     <label for="wCode">Trip code</label><input id="wCode" value="${esc(code)}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off" autocomplete="off">
     <button class="btn" style="margin-top:12px;width:100%">Join trip</button></form>
-    <p class="wtip">The trip code is in the invite your friend sent you.</p></div>
+    <p class="wtip">The trip code is in the invite your friend sent you.</p>${linkForm('wLink')}</div>
    ${tip}
    <div class="wmore"><button class="btn ghost" data-wnew>Start my own trip</button><button class="btn ghost" data-wlook>Look around with a sample trip</button></div></div>`;
   $('welcome').classList.remove('hide');document.body.style.overflow='hidden';
