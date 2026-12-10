@@ -73,6 +73,13 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .stamp.wait{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
 @media (prefers-reduced-motion:no-preference){.stamp{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.8);opacity:0}}}
 /* cards */
+.pie .ptitle{margin:0;font:700 18px "Inter Tight"}.pchart{display:block;width:220px;max-width:70%;margin:10px auto 4px;overflow:visible}
+.pc1{text-anchor:middle;font:500 12px Inter;fill:var(--mute)}.pc2{text-anchor:middle;font:800 19px "Inter Tight";fill:var(--ink)}
+.plegend{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}.plegend th{text-align:right;font:500 12px Inter;color:var(--mute);padding:4px 0}.plegend th:first-child,.plegend td:first-child{text-align:left}
+.plegend td{padding:9px 0;border-top:1px solid var(--line);text-align:right;color:var(--ink)}.plegend td:last-child,.plegend th:last-child{width:52px;color:var(--mute)}.plegend tr{cursor:pointer}.plegend tr.on td{font-weight:700}
+.plegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:10px;vertical-align:-1px}
+.psum{display:flex;justify-content:space-between;padding:8px 0 0;color:var(--mute);font-size:14px}.psum b{color:var(--ink)}
+.pcat{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.pcat summary{cursor:pointer;color:var(--lt);font-weight:600;min-height:32px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lt)}
@@ -536,16 +543,39 @@ function expLine(x){
   const ids=Object.keys(owed(x));
   return `${esc(payers)} paid · split ${SPLITN[x.split.type]}${x.split.type==='equal'&&ids.length!==S.people.length?' between '+esc(ids.map(pname).join(', ')):''}`;
 }
+const PIE={dark:['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'],light:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647']};
+let pieSel=null;
+function pieCard(grp,total,plan,byCat){
+  const pal=PIE[document.documentElement.dataset.fs==='light'?'light':'dark'],paid={};
+  grp.forEach(x=>{const sg=x.kind==='refund'?-1:1,r=x.rate||1;Object.entries(x.payers||{}).forEach(([id,a])=>paid[id]=(paid[id]||0)+sg*(+a||0)*r)});
+  let rows=S.people.map((p,i)=>({id:p.id,n:p.n,v:Math.max(0,paid[p.id]||0),c:i<8?pal[i]:'var(--mute)',i}));
+  if(rows.length>8){const o=rows.slice(7);rows=rows.slice(0,7).concat([{id:'_o',n:`${o.length} others`,v:o.reduce((t,r)=>t+r.v,0),c:'var(--mute)',i:7}])}
+  const sum=rows.reduce((t,r)=>t+r.v,0);
+  if(!(sum>0))return `<div class="card pie"><h3 class="ptitle">Who has paid so far</h3><p class="mute">No shared expenses yet. Add one and each person's share of the spending shows up here in their own colour.</p></div>`;
+  const R=74,W=26,C=90;let a0=-Math.PI/2,arcs='';
+  const live=rows.filter(r=>r.v>0);
+  live.forEach(r=>{const f=r.v/sum,a1=a0+f*2*Math.PI,sel=pieSel===r.id;
+    const d=f>=0.9999?`M${C} ${C-R}A${R} ${R} 0 1 1 ${C-0.01} ${C-R}Z`:`M${C+R*Math.cos(a0)} ${C+R*Math.sin(a0)}A${R} ${R} 0 ${f>0.5?1:0} 1 ${C+R*Math.cos(a1)} ${C+R*Math.sin(a1)}`;
+    arcs+=`<path d="${d}" fill="none" stroke="${r.c}" stroke-width="${sel?W+8:W}" opacity="${pieSel&&!sel?0.35:1}" data-pie="${esc(r.id)}" style="cursor:pointer"><title>${esc(r.n)}: ${money2(r.v)} (${Math.round(f*100)}%)</title></path>`;
+    if(live.length>1){arcs+=`<line x1="${C+(R-W/2-5)*Math.cos(a1)}" y1="${C+(R-W/2-5)*Math.sin(a1)}" x2="${C+(R+W/2+5)*Math.cos(a1)}" y2="${C+(R+W/2+5)*Math.sin(a1)}" stroke="var(--card)" stroke-width="2.5" pointer-events="none"/>`}
+    a0=a1});
+  const s=rows.find(r=>r.id===pieSel&&r.v>0);
+  const mid=s?`<text x="${C}" y="${C-6}" class="pc1">${esc(s.n.length>12?s.n.slice(0,11)+'…':s.n)}</text><text x="${C}" y="${C+16}" class="pc2">${money(s.v)}</text>`:`<text x="${C}" y="${C-6}" class="pc1">Group spent</text><text x="${C}" y="${C+16}" class="pc2">${money(total)}</text>`;
+  const each=total/S.people.length;
+  return `<div class="card pie"><h3 class="ptitle">Who has paid so far</h3><p class="mute" style="margin:2px 0 0">Share of shared expenses each person paid for</p>
+   <svg viewBox="0 0 180 180" class="pchart" role="img" aria-label="Pie chart of how much each person has paid">${arcs}${mid}</svg>
+   <table class="plegend"><thead><tr><th>Person</th><th>Paid</th><th>Share</th></tr></thead><tbody>${rows.map(r=>`<tr data-pie="${esc(r.id)}" class="${pieSel===r.id?'on':''}"><td><i style="background:${r.c}"></i>${esc(r.n)}</td><td class="num">${money2(r.v)}</td><td class="num">${Math.round(r.v/sum*100)}%</td></tr>`).join('')}</tbody></table>
+   <div class="psum"><span>Each person's fair share</span><b class="num">${money2(each)}</b></div>
+   <div class="psum"><span>Planned per person</span><b class="num">${money2(plan)}</b></div>
+   ${Object.keys(byCat).length>1?`<details class="pcat"><summary>By category</summary>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bal"><span>${esc(c)}</span><span class="num">${money2(v)}</span></div>`).join('')}</details>`:''}</div>`;
+}
 function renderSpent(){
   if(!S.people.length){$('sTop').innerHTML='<div class="card"><p>Add friends on the Group tab first.</p></div>';$('addExp').classList.add('hide');$('sBody').innerHTML='';return}
   $('addExp').classList.remove('hide');
   const grp=S.exp.filter(x=>x.status==='ok'&&(x.kind==='exp'||x.kind==='refund'));
   const total=grp.reduce((t,x)=>t+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1),0),each=total/S.people.length,plan=costOf(cur());
   const byCat={};grp.forEach(x=>byCat[x.cat||'Other']=(byCat[x.cat||'Other']||0)+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1));
-  $('sTop').innerHTML=`<div class="stats"><div class="card"><div class="mute">Group spent</div><div class="num">${money(total)}</div></div>
-   <div class="card"><div class="mute">Per person vs plan</div><div class="num">${money(each)}</div><div class="mute">of ${money(plan)} planned</div></div></div>
-   <div class="meter" style="margin:12px 0"><i style="width:${Math.min(100,plan?Math.max(0,each)/plan*100:0)}%;${each>plan?'background:var(--bad)':''}"></i></div>
-   ${Object.keys(byCat).length?`<div class="card">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bal"><span>${esc(c)}</span><span class="num">${money2(v)}</span></div>`).join('')}</div>`:''}`;
+  $('sTop').innerHTML=pieCard(grp,total,plan,byCat);
   const b=balances(),st=settlements(b);
   const pend=S.exp.filter(x=>x.status==='pending');
   const list=arr=>arr.length?arr.map(x=>`<div class="exp" data-open="${esc(x.id)}" style="cursor:pointer"><span><b>${esc(x.w)}${x.status==='pending'?'<span class="badge red">Needs approval</span>':''}${x.ocur&&x.ocur!==S.cur?`<span class="badge">${esc(x.ocur)}${x.oa}</span>`:''}</b><span class="mute">${x.date?esc(fmtD(x.date))+' · ':''}${x.cat?esc(x.cat)+' · ':''}${expLine(x)}</span></span><span class="num ${x.kind==='refund'?'pos':''}">${x.kind==='refund'?'−':''}${money2(x.oa*(x.rate||1))}</span>${x.status==='pending'?`<button class="btn small" data-approve="${esc(x.id)}">OK</button>`:'<span></span>'}</div>`).join(''):'<p class="mute">Nothing here yet.</p>';
@@ -668,13 +698,14 @@ $('tripBtn').addEventListener('click',()=>{delArm=null;renderTrips();$('tripShee
 /* ---------- routing + events ---------- */
 let view='plan',pendingFix=null,poolStage=0,rmBlocked=null,editing=-1,focusNew=null,moreOpen=-1;
 const VIEWS=['plan','group','vote','check','spent'];
-function show(v){view=v;poolStage=0;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+function show(v){view=v;poolStage=0;pieSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
   ({plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
+  if(t=q('[data-pie]')){const id=t.dataset.pie;pieSel=pieSel===id?null:id;return renderSpent()}
   if(t=q('[data-addopt]')){const i=+t.dataset.addopt;S.cats[i].o.push(['',0]);S.cats[i].s=S.cats[i].o.length-1;editing=i;focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
   if(t=q('[data-edit]')){editing=+t.dataset.edit;return render()}
   if(t=q('[data-newopt]')){const i=+t.dataset.newopt;S.cats[i].o.push(['',0]);focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
@@ -857,7 +888,7 @@ const lum=a=>{const c=a.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function readable(c,bg){let t=0,out=c;const target=lum(bg)>.5?[0,0,0]:[255,255,255];while(contrast(out,bg)<4.5&&t<1){t+=.05;out=mix(c,target,t)}return out}
-function applyTheme(){const t=D.theme||'dark',eff=t==='auto'?(mq.matches?'light':'dark'):t,root=document.documentElement;root.dataset.fs=eff;
+function applyTheme(){setTimeout(()=>{try{if(view==='spent')renderSpent()}catch(e){}});const t=D.theme||'dark',eff=t==='auto'?(mq.matches?'light':'dark'):t,root=document.documentElement;root.dataset.fs=eff;
   const acc=/^#[0-9a-f]{6}$/i.test(D.accent||'')?D.accent:'#ccff00',a=hx(acc),bg=eff==='light'?hx('#ffffff'):hx('#121714');
   const ink=contrast(a,[0,0,0])>=contrast(a,[255,255,255])?'#0a0d0b':'#ffffff';
   const st=root.style;st.setProperty('--lime',acc);st.setProperty('--lime-ink',ink);st.setProperty('--lt',toHex(readable(a,bg)));
