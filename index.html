@@ -23,19 +23,27 @@
    LAYOUT: one phone column framed by hairlines with corner crosshairs, bottom tab bar, private entry as a full-screen cover */
 :root{color-scheme:dark;
 --bg:#0a0d0b;--card:#121714;--card2:#18201b;--ink:#eef3ee;--mute:#93a397;--line:#ffffff1a;--line2:#ffffff30;
---lime:#ccff00;--lime-ink:#0a0d0b;--sea:#ccff00;--sea2:#ccff00;--sun:#ccff00;--bad:#ff7a66;--ok:#ccff00}
+--lime:#ccff00;--lime-ink:#0a0d0b;--sea:#ccff00;--sea2:#ccff00;--sun:#ccff00;--bad:#ff7a66;--ok:#ccff00;
+--lt:#ccff00;--tint:#ccff0014;--tint2:#ccff0026;--glass:#0a0d0bd9;--bar:#0a0d0bf2;--fixb:#ccff0055}
+:root[data-fs=light]{color-scheme:light;
+--bg:#f5f7f2;--card:#ffffff;--card2:#eef2ea;--ink:#111a13;--mute:#5a675d;--line:#0000001a;--line2:#00000030;
+--bad:#c2361f;--ok:#4d7c00;--lt:#4a7700;--tint:#ccff004d;--tint2:#ccff0066;--glass:#ffffffd9;--bar:#fffffff2;--fixb:#9fcc00}
+:root[data-fs=light] .ticket{box-shadow:0 10px 30px -18px #0004}
+.ticket.photo{color:#eef3ee}.ticket.photo .route{color:#c9d3cb}.ticket.photo .price{color:#ccff00}.ticket.photo .stamp.wait{color:#eef3ee;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.themebtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:700 12px Inter}
+.themebtn svg{width:20px;height:20px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 120px,120px 100%;background-attachment:fixed}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 50% -10%,#ccff0014,transparent 60%),linear-gradient(transparent 40%,var(--bg) 95%);pointer-events:none;z-index:-1}
-.app{position:relative;max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px calc(96px + env(safe-area-inset-bottom));background:#0a0d0bd9;border-inline:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 50% -10%,var(--tint),transparent 60%),linear-gradient(transparent 40%,var(--bg) 95%);pointer-events:none;z-index:-1}
+.app{position:relative;max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px calc(96px + env(safe-area-inset-bottom));background:var(--glass);border-inline:1px solid var(--line)}
 .app::before,.app::after{content:"+";position:absolute;top:58px;color:var(--mute);font:300 18px/1 Inter;}
 .app::before{left:-6px}.app::after{right:-6px}
 h1,h2,h3,.num{font-family:"Inter Tight",Inter,system-ui,sans-serif}
 h2{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:28px 0 8px;line-height:1.05}
 p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
 header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin:0 -16px 18px;padding-inline:16px}
-.logo{display:flex;align-items:center;gap:8px;font:800 20px "Inter Tight";letter-spacing:-.02em;color:var(--lime)}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px "Inter Tight";letter-spacing:-.02em;color:var(--lt)}
 /* ticket */
 .ticket{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:22px;padding:20px 20px 18px;overflow:hidden}
 .ticket::before,.ticket::after{content:"";position:absolute;top:118px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line2)}
@@ -43,7 +51,7 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .ticket .route{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .ticket .trip{font:800 28px/1.05 "Inter Tight";letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
 .ticket .tear{border-top:1px dashed var(--line2);margin:20px -4px 14px}
-.ticket .price{font:800 clamp(40px,13vw,56px)/1 "Inter Tight";letter-spacing:-.03em;white-space:nowrap;color:var(--lime)}
+.ticket .price{font:800 clamp(40px,13vw,56px)/1 "Inter Tight";letter-spacing:-.03em;white-space:nowrap;color:var(--lt)}
 .ticket .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .stamp{border-radius:999px;padding:8px 14px;font:700 14px/1.15 "Inter Tight";text-align:center;max-width:170px}
 .stamp.ok{background:var(--lime);color:var(--lime-ink)}
@@ -53,11 +61,11 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lime)}
+.cat h3{margin:0;font-size:18px;font-weight:700}.cat .num{white-space:nowrap;font-weight:800;color:var(--lt)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
 .opt{flex:none;scroll-snap-align:start;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:14px;padding:8px 12px;min-height:44px;font:500 14px Inter;text-align:left;cursor:pointer}
 .opt b{display:block;font:700 15px "Inter Tight";color:var(--ink);white-space:nowrap}
-.opt[aria-pressed=true]{border-color:var(--lime);background:#ccff0014;color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.opt[aria-pressed=true]{border-color:var(--lt);background:#ccff0014;color:var(--lt);box-shadow:inset 0 0 0 1px var(--lime)}
 button,input,select{font:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border-radius:999px;border:0;background:var(--lime);color:var(--lime-ink);font:700 16px "Inter Tight";cursor:pointer;width:100%}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
@@ -65,51 +73,51 @@ button,input,select{font:inherit}
 .btn.small{width:auto;min-height:44px;padding:0 16px;font-size:15px}
 :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 input,select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:0 14px;font-size:16px}
-input:focus,select:focus{border-color:var(--lime);outline:none}
+input:focus,select:focus{border-color:var(--lt);outline:none}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 /* people */
 .person{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .person:last-child{border-bottom:0}
-.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px "Inter Tight";background:var(--card2);color:var(--lime);box-shadow:inset 0 0 0 1px var(--line2)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px "Inter Tight";background:var(--card2);color:var(--lt);box-shadow:inset 0 0 0 1px var(--line2)}
 .person .who{flex:1}.person .who b{display:block}
-.tag{font-size:13px;color:var(--mute)}.tag.done{color:var(--lime);font-weight:600}
+.tag{font-size:13px;color:var(--mute)}.tag.done{color:var(--lt);font-weight:600}
 .x{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
 /* verdict + fix */
-.fix{background:linear-gradient(160deg,#ccff0012,var(--card) 60%);border-color:#ccff0055}
+.fix{background:linear-gradient(160deg,var(--tint),var(--card) 60%);border-color:var(--fixb)}
 .swap{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:15px}
-.swap s{color:var(--mute)}.swap b{color:var(--lime)}
+.swap s{color:var(--mute)}.swap b{color:var(--lt)}
 .meter{height:10px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 0 0 1px var(--line)}
 .meter i{display:block;height:100%;background:var(--lime);border-radius:999px}
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0a0d0bf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
 nav.tabs div{display:flex;max-width:480px;width:100%}
 nav.tabs button{flex:1;background:none;border:0;color:var(--mute);min-height:52px;font:600 12px Inter;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs button[aria-current=page]{color:var(--lime)}
+nav.tabs button[aria-current=page]{color:var(--lt)}
 nav.tabs svg{width:24px;height:24px}
 /* private cover */
-.cover{position:fixed;inset:0;z-index:10;background:var(--bg);color:var(--ink);display:none;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;overflow:auto;background-image:radial-gradient(90% 50% at 50% 0,#ccff001f,transparent 70%)}
+.cover{position:fixed;inset:0;z-index:10;background:var(--bg);color:var(--ink);display:none;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;overflow:auto;background-image:radial-gradient(90% 50% at 50% 0,var(--tint),transparent 70%)}
 .cover.on{display:block}
 .cover .inner{max-width:440px;margin:0 auto}
 .cover h2{font-size:34px;margin:16px 0 8px;text-wrap:balance}
 .cover p{color:var(--mute)}
-.cover input{background:var(--card);color:var(--lime);border:1px solid var(--line2);font:800 36px "Inter Tight";min-height:72px;text-align:center;border-radius:18px}
+.cover input{background:var(--card);color:var(--lt);border:1px solid var(--line2);font:800 36px "Inter Tight";min-height:72px;text-align:center;border-radius:18px}
 .cover .btn{margin-top:14px}
 .lock{width:64px;height:64px}
 .sample{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
 .hide{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chip{border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Inter;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:#ccff0014}
+.chip[aria-pressed=true]{border-color:var(--lt);color:var(--lt);background:#ccff0014}
 .exp{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .exp:last-child{border-bottom:0}.exp b{display:block}.exp .num{font-weight:800;white-space:nowrap}
 .bal{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.bal:last-child{border-bottom:0}
-.pos{color:var(--lime);font-weight:700;white-space:nowrap}.neg{color:var(--bad);font-weight:700;white-space:nowrap}
+.pos{color:var(--lt);font-weight:700;white-space:nowrap}.neg{color:var(--bad);font-weight:700;white-space:nowrap}
 .settle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.settle:last-child{border-bottom:0}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.stats .card{margin:0}.stats .num{font-size:26px;font-weight:800;color:var(--lime);white-space:nowrap}
+.stats .card{margin:0}.stats .num{font-size:26px;font-weight:800;color:var(--lt);white-space:nowrap}
 .err{color:var(--bad);font-size:14px;margin:6px 0}
-.opt.add{border-style:dashed;color:var(--lime);display:flex;align-items:center}
+.opt.add{border-style:dashed;color:var(--lt);display:flex;align-items:center}
 .cat .edit{background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
 .erow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;margin:8px 0;align-items:center}
 .erow input{min-height:44px}
@@ -118,7 +126,7 @@ nav.tabs svg{width:24px;height:24px}
 .addcat{margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .seg button{flex:1 1 0;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 8px;font:600 13px Inter;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{border-color:var(--lime);color:var(--lime-ink);background:var(--lime)}
+.seg button[aria-pressed=true]{border-color:var(--lt);color:var(--lime-ink);background:var(--lime)}
 .over{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .over.on{display:block}.over .inner{max-width:460px;margin:0 auto}
 .over h2{margin-top:8px}
@@ -127,12 +135,12 @@ nav.tabs svg{width:24px;height:24px}
 .item{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
 .item .prow{grid-template-columns:minmax(0,1fr) 96px 44px}
 .badge{display:inline-block;border-radius:999px;padding:1px 8px;font:600 12px Inter;border:1px solid var(--line2);color:var(--mute);margin-left:4px;white-space:nowrap}
-.badge.lime{border-color:var(--lime);color:var(--lime)}.badge.red{border-color:var(--bad);color:var(--bad)}
-.tripbtn{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font:700 15px "Inter Tight";cursor:pointer;max-width:52vw}
+.badge.lime{border-color:var(--lt);color:var(--lt)}.badge.red{border-color:var(--bad);color:var(--bad)}
+.tripbtn{flex:0 1 auto;display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font:700 15px "Inter Tight";cursor:pointer;max-width:44vw}
 .tripbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ticket.photo{background-size:cover;background-position:center}
-.coverbox{height:140px;border-radius:14px;background:linear-gradient(135deg,#ccff0026,#121714);background-size:cover;background-position:center;display:grid;place-items:end start;padding:10px;margin-bottom:10px;border:1px solid var(--line)}
-.filebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#0a0d0bcc;color:var(--ink);font:600 14px Inter;cursor:pointer;border:1px solid var(--line2)}
+.coverbox{height:140px;border-radius:14px;background:linear-gradient(135deg,var(--tint2),var(--card));background-size:cover;background-position:center;display:grid;place-items:end start;padding:10px;margin-bottom:10px;border:1px solid var(--line)}
+.filebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--glass);color:var(--ink);font:600 14px Inter;cursor:pointer;border:1px solid var(--line2)}
 .filebtn input{display:none}
 .mrow{padding:10px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}
 .mtop{display:flex;align-items:center;gap:10px}.mtop .who{flex:1}
@@ -140,30 +148,32 @@ nav.tabs svg{width:24px;height:24px}
 .check{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}.check input{width:22px;height:22px;min-height:0;accent-color:#ccff00}
 .note{padding:10px 0;border-bottom:1px solid var(--line)}.note:last-child{border-bottom:0}
 .vote{display:flex;gap:6px;margin-top:6px}.vote button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--mute);font:600 13px Inter;cursor:pointer}
-.vote button[aria-pressed=true].in{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.vote button[aria-pressed=true].in{background:var(--lime);color:var(--lime-ink);border-color:var(--lt)}
 .vote button[aria-pressed=true].maybe{background:#ffd23f;color:#10201f;border-color:#ffd23f}
 .vote button[aria-pressed=true].out{background:var(--bad);color:#10201f;border-color:var(--bad)}
 .tally{font-size:13px;color:var(--mute);margin-top:4px}
 .opt-v{padding:10px 0;border-bottom:1px solid var(--line)}.opt-v:last-child{border-bottom:0}
 .wait{color:#ffd23f}
 textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:10px 14px;font:16px Inter;resize:vertical}
-input[type=date]{color-scheme:dark}
+
 nav.tabs button{font-size:11px}
 .mrow .who b,.mrow .tag{display:block}
 a.btn{text-decoration:none;text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font:600 14px Inter;max-width:90vw;z-index:20;display:none}
 #toast.on{display:block}
 .qr{background:#fff;padding:10px;border-radius:12px;width:180px;height:180px;margin:10px auto}.qr svg{width:100%;height:100%}
-.code{font:800 26px "Inter Tight";letter-spacing:.06em;color:var(--lime);text-align:center;margin:6px 0}
-.msg{padding:8px 0;border-bottom:1px solid var(--line)}.msg:last-child{border-bottom:0}.msg.mine b{color:var(--lime)}
+.code{font:800 26px "Inter Tight";letter-spacing:.06em;color:var(--lt);text-align:center;margin:6px 0}
+.msg{padding:8px 0;border-bottom:1px solid var(--line)}.msg:last-child{border-bottom:0}.msg.mine b{color:var(--lt)}
 .chatlist{max-height:320px;overflow:auto;display:flex;flex-direction:column-reverse}
 </style>
+<script>try{var t=(JSON.parse(localStorage.getItem("fairshare-v1"))||{}).theme||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.fs=t}catch(e){document.documentElement.dataset.fs="dark"}</script>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="#ccff00"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="#0a0d0b" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
     <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
+    <button class="themebtn" id="themeBtn" aria-label="Theme"></button>
     <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
   </header>
 
@@ -808,6 +818,16 @@ async function joinTrip(){const name=$('myN').value.trim(),code=$('joinC').value
     let t=D.trips.find(x=>x.remote&&x.remote.id===r.data);if(!t){t=normTrip({name:'',people:[]});t.remote={id:r.data,code};D.trips.push(t)}
     D.sample=false;await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'))}catch(e){toast(errMsg(e))}}
 {const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1];setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
+/* ---------- theme ---------- */
+const ICON={dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',auto:'A'};
+const LBL={dark:'Dark theme. Tap for light',light:'Light theme. Tap for auto',auto:'Auto theme, follows your phone. Tap for dark'};
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){const t=D.theme||'dark',eff=t==='auto'?(mq.matches?'light':'dark'):t;document.documentElement.dataset.fs=eff;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=eff==='light'?'#f5f7f2':'#0a0d0b';
+  $('themeBtn').innerHTML=ICON[t];$('themeBtn').setAttribute('aria-label',LBL[t]);$('themeBtn').title=LBL[t]}
+$('themeBtn').addEventListener('click',()=>{D.theme={dark:'light',light:'auto',auto:'dark'}[D.theme||'dark'];applyTheme();save();toast({dark:'Dark theme',light:'Light theme',auto:'Auto theme: follows your phone'}[D.theme])});
+mq.addEventListener&&mq.addEventListener('change',()=>{if(D.theme==='auto')applyTheme()});
+applyTheme();
 render();
 if(ON())sbInit().then(()=>{pullNow();subscribe()}).catch(e=>toast(errMsg(e)));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&WEB_URL)navigator.serviceWorker.register('sw.js').catch(()=>{});
