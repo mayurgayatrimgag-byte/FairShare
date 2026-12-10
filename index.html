@@ -195,7 +195,7 @@ nav.tabs svg{width:24px;height:24px}
 .wait{color:#ffd23f}
 textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:10px 14px;font:16px Inter;resize:vertical}
 
-nav.tabs button{font-size:11px}
+nav.tabs button{font-size:11px;white-space:nowrap;letter-spacing:-.2px}
 .mrow .who b,.mrow .tag{display:block}
 a.btn{text-decoration:none;text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font:600 14px Inter;max-width:90vw;z-index:20;display:none}
@@ -883,7 +883,7 @@ function joinBanner(){
 function renderTrips(){
   $('tripInner').innerHTML=`<div class="shead"><h2 id="trH">Your trips</h2><button class="x" data-tclose aria-label="Close">×</button></div>
   <div class="card">${D.trips.map(t=>`<div class="exp"><button class="x" style="text-align:left;color:var(--ink);font-size:16px" data-tgo="${esc(t.id)}"><b>${esc(t.name||'Untitled trip')}${t.id===S.id?'<span class="badge lime">Open</span>':''}${t.remote?'<span class="badge">Online</span>':''}</b><span class="mute">${t.from&&t.to?esc(fmtD(t.from)+' to '+fmtD(t.to))+' · ':''}${t.people.length} people</span></button><span></span>
-   ${D.trips.length>1?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">${delArm===t.id?'Sure?':'×'}</button>`:'<span></span>'}</div>`).join('')}</div>
+   ${D.trips.length>1||t.remote?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">${delArm===t.id?(t.remote?(t.people.some(p=>p.id===me&&p.role==='admin')?'Delete for all?':'Leave trip?'):'Sure?'):'×'}</button>`:'<span></span>'}</div>`).join('')}</div>
   <div class="ebtns"><button class="btn small" data-tnew>+ New trip</button><button class="btn small ghost" data-treuse>Reuse this group</button></div>
   <h2>Join a friend's trip</h2>${joinBanner()}<div class="card"><form id="joinF" autocomplete="off"><label for="myN">Your name</label><input id="myN" value="${esc(D.myName||'')}" maxlength="40" placeholder="What friends call you">
    <label for="joinC">Invite code</label><input id="joinC" value="${esc(joinPrefill||'')}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off"><button class="btn" style="margin-top:10px">Join trip</button></form>${online()?linkForm('tLink'):''}</div>
@@ -897,7 +897,11 @@ function openTrip(t){S=t;D.cur=t.id;editing=-1;moreOpen=-1;pendingFix=null;poolS
 $('tripInner').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.tclose!=null)return $('tripSheet').classList.remove('on');
   if(d.tgo)return openTrip(D.trips.find(x=>x.id===d.tgo));
-  if(d.tdel){if(delArm!==d.tdel){delArm=d.tdel;return renderTrips()}D.trips=D.trips.filter(x=>x.id!==d.tdel);delArm=null;if(S.id===d.tdel)openTrip(D.trips[0]);else{save();renderTrips()}return}
+  if(d.tdel){if(delArm!==d.tdel){delArm=d.tdel;return renderTrips()}const gone=D.trips.find(x=>x.id===d.tdel);
+    if(gone&&gone.remote){(async()=>{try{await sbInit();const mine=gone.people.find(p=>p.id===me),adm=mine&&mine.role==='admin';
+      const r=adm?await sb.from('trips').delete().eq('id',gone.remote.id):await sb.from('members').delete().eq('trip_id',gone.remote.id).eq('user_id',me);if(r.error)throw r.error;
+      toast(adm?'Trip deleted for everyone':'You left the trip')}catch(e){toast(errMsg(e))}})()}
+    D.trips=D.trips.filter(x=>x.id!==d.tdel);if(!D.trips.length){const nt=blankTrip();D.trips.push(nt);D.sample=false;delArm=null;return openTrip(nt)}delArm=null;if(S.id===d.tdel)openTrip(D.trips[0]);else{save();renderTrips()}return}
   if(d.tnew!=null){const t=blankTrip();D.trips.push(t);D.sample=false;return openTrip(t)}
   if(d.treuse!=null){const t=normTrip(JSON.parse(JSON.stringify({name:(S.name||'Trip')+' again',cur:S.cur,nights:S.nights,cats:S.cats,people:S.people.map(p=>({n:p.n,role:p.role,sub:p.sub}))})));D.trips.push(t);return openTrip(t)}
   if(d.fdel!=null){D.friends.splice(+d.fdel,1);save();return renderTrips()}});
