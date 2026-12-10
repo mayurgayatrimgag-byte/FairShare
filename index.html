@@ -708,7 +708,7 @@ $('cvSave').addEventListener('click',async()=>{const v=parseFloat($('cvIn').valu
   S.people[who].b=v;closeCover();render()});
 $('cvIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('cvSave').click()});
 /* ---------- online (Supabase) ---------- */
-const SB_URL='https://emdriikxkxkqtpyhfsdx.supabase.co',SB_KEY='sb_publishable_2Q173Uri1iQgSuNKaYY9xQ_pqMK4aEF',WEB_HOME='https://mayurgayatrimgag-byte.github.io/fairshare/',WEB_URL=location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):WEB_HOME;
+const SB_URL='https://emdriikxkxkqtpyhfsdx.supabase.co',SB_KEY='sb_publishable_2Q173Uri1iQgSuNKaYY9xQ_pqMK4aEF',WEB_HOME='https://mayurgayatrimgag-byte.github.io/FairShare/',WEB_URL=location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):WEB_HOME;
 let sb=null,me=null,chan=null,rv={price:null},poolRows=null,joinPrefill='',pushT=null,pushing=false,pullT=null,rvT=null;
 function ON(){return !!(S&&S.remote)}
 const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
