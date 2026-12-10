@@ -32,6 +32,12 @@
 .ticket.photo{color:#eef3ee}.ticket.photo .route{color:#c9d3cb}.ticket.photo .price{color:var(--lime)}.ticket.photo .stamp.wait{color:#eef3ee;box-shadow:inset 0 0 0 1.5px #ffffff55}
 .themebtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:700 12px Inter}
 .themebtn svg{width:20px;height:20px}
+.tmode{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line2);margin-bottom:6px}
+.tmode button{border:0;background:none;color:inherit;opacity:.75;min-height:32px;padding:0 12px;border-radius:999px;font:600 13px Inter;cursor:pointer}
+.tmode button[aria-pressed=true]{background:var(--lime);color:var(--lime-ink);opacity:1}
+.tsub{font-size:13px;opacity:.8;margin-top:4px}
+table.tot{width:100%;border-collapse:collapse;font-size:15px}.tot th,.tot td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tot th:first-child,.tot td:first-child{text-align:left;white-space:normal}.tot th{font:600 13px Inter;color:var(--mute)}.tot tr:last-child td{border-bottom:0;font-weight:800;color:var(--lt)}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
 .sw{min-height:64px;border-radius:16px;border:2px solid var(--line2);cursor:pointer;display:grid;place-items:end start;padding:8px;font:600 13px Inter;color:#111}
 .sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
@@ -187,7 +193,7 @@ a.btn{text-decoration:none;text-align:center}
     <div class="trip" id="tName"></div>
     <div class="tear"></div>
     <div class="row">
-      <div><div style="font-size:13px;opacity:.85">Each person pays</div><div class="price num" id="tPrice"></div></div>
+      <div><div class="tmode" role="group" aria-label="Show price for"><button data-tm="each">Each person</button><button data-tm="group">Whole group</button></div><div class="price num" id="tPrice"></div><div class="tsub" id="tSub"></div></div>
       <div class="stamp" id="stamp"></div>
     </div>
   </section>
@@ -373,7 +379,10 @@ function renderTicket(){
   $('tName').textContent=S.name||'Untitled trip';$('tripBtnN').textContent=S.name||'Untitled trip';
   $('tDates').textContent=dateLine();
   $('tPeople').textContent=`${act().length} going${ON()?' · online':''}`;
-  $('tPrice').textContent=money(costOf(cur()));
+  const pp=costOf(cur()),gn=act().length,gm=(D.tmode||'each')==='group';
+  $('tPrice').textContent=money(gm?pp*gn:pp);
+  $('tSub').textContent=!gn?'Add friends to see the group total':gm?`${gn} ${gn===1?'person':'people'} × ${money(pp)} each`:`Whole group: ${money(pp*gn)} for ${gn} ${gn===1?'person':'people'}`;
+  document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===(gm?'group':'each')));
   const tk=$('ticket');if(S.cover){tk.classList.add('photo');tk.style.backgroundImage=`linear-gradient(#0a0d0bcc,#0a0d0bf2),url("${S.cover}")`}else{tk.classList.remove('photo');tk.style.backgroundImage=''}
   const v=verdict(),st=$('stamp');st.className='stamp '+v.s;st.textContent=v.t;
   $('sampleNote').classList.toggle('hide',!D.sample);
@@ -384,9 +393,13 @@ function renderPlan(){
   $('fDays').textContent=S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)}: ${S.nights} night${S.nights==1?'':'s'}, ${S.nights+1} days. Nights update from your dates.`:'Pick dates and the nights fill in by themselves.';
   $('cats').innerHTML=S.cats.map((c,i)=>i===editing?editCard(c,i):`<div class="card"><div class="cat"><h3>${esc(c.n)}</h3><span><span class="num">${money(c.o[c.s][1]*mult(c))}</span> <button class="edit" data-edit="${i}" aria-label="Edit ${esc(c.n)}">Edit</button></span></div>
   <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div></div>`).join('')
-  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`;
+  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard();
   if(focusNew){const f=focusNew;focusNew=null;const el=document.querySelector(f);if(el){el.focus();el.select&&el.select()}}
 }
+function totalCard(){const n=act().length,pp=costOf(cur());
+  return `<h2>Whole trip cost</h2><div class="card">${n?`<table class="tot"><thead><tr><th>Cost</th><th>Each</th><th>× ${n}</th></tr></thead><tbody>${S.cats.map(c=>{const v=c.o[c.s][1]*mult(c);return `<tr><td>${esc(c.n)} <span class="mute">${esc(c.o[c.s][0])}</span></td><td class="num">${money(v)}</td><td class="num">${money(v*n)}</td></tr>`}).join('')}
+  <tr><td>Total</td><td class="num">${money(pp)}</td><td class="num">${money(pp*n)}</td></tr></tbody></table>
+  <p class="mute">For the ${n} ${n===1?'person':'people'} going or maybe going. People who can't go aren't counted.</p>`:'<p class="mute">Add friends on the Group tab to see what the whole trip costs.</p>'}</div>`}
 function editCard(c,i){
   return `<div class="card fix"><label for="cn${i}">Cost name</label><input id="cn${i}" data-cn="${i}" value="${esc(c.n)}" placeholder="e.g. Shopping">
   <label for="cu${i}">Price is</label><select id="cu${i}" data-cu="${i}">${[['trip','for the whole trip'],['night','per night'],['day','per day']].map(u=>`<option value="${u[0]}"${c.u===u[0]?' selected':''}>${u[1]}</option>`).join('')}</select>
@@ -690,6 +703,7 @@ document.querySelector('main').addEventListener('click',e=>{
   if(q('#apply')&&pendingFix){pendingFix.forEach((k,i)=>S.cats[i].s=k);pendingFix=null;return render()}
 });
 $('addExp').addEventListener('click',()=>openSheet(null));
+$('ticket').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;D.tmode=b.dataset.tm;renderTicket();save()});
 $('cats').addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.cn!=null)S.cats[+d.cn].n=t.value;
   else if(d.on){const[i,k]=d.on.split(',').map(Number);S.cats[i].o[k][0]=t.value}
