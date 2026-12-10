@@ -228,6 +228,7 @@ a.btn{text-decoration:none;text-align:center}
       <div class="card">
         <div class="coverbox" id="coverBox"><label class="filebtn">Change cover photo<input type="file" accept="image/*" id="coverIn"></label></div>
         <div class="shead"><b id="gName"></b><span class="mute" id="gCount"></span></div>
+        <div id="invPh"></div>
         <div class="ebtns"><a class="btn small" id="waLink" href="#">Invite on WhatsApp</a><button class="btn small ghost" id="copyInv">Copy invite</button></div>
         <p class="mute" id="copyMsg"></p>
         <div id="online"></div>
@@ -420,10 +421,18 @@ function editCard(c,i){
 }
 function tidy(){S.cats.forEach(c=>{if(!c.n.trim())c.n='Other cost';c.o.forEach((o,k)=>{if(!String(o[0]).trim())o[0]='Option '+(k+1);if(!(o[1]>=0))o[1]=0})})}
 /* ---------- group ---------- */
-function inviteText(){return `Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't${ON()?`, and enter your budget privately in the app. ${inviteLink()?'Join here: '+inviteLink():'Invite code: '+S.remote.code}`:', and enter your budget privately when we meet.'}`}
+function inviteText(){const ph=D.invPhone||'both',L=inviteLink(),C=S.remote&&S.remote.code;
+  let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
+  if(!ON())return t+', and enter your budget privately when we meet.';
+  t+=', and enter your budget privately in the app.\n\n';
+  if(L)t+=`Join link: ${L}\n`;t+=`Trip code: ${C}\n`;
+  const an=`Android: install the Fair Share app from ${APK_URL}, then tap the join link (it opens in the app) or open the app and enter the trip code under "Join a friend's trip".`,
+   ip=`iPhone: open the join link in Safari, then tap Share and "Add to Home Screen" to keep it as an app.`;
+  return t+'\n'+(ph==='android'?an:ph==='iphone'?ip:an+'\n\n'+ip)}
 function renderGroup(){
   $('coverBox').style.backgroundImage=S.cover?`linear-gradient(transparent 50%,#0a0d0bcc),url("${S.cover}")`:'';
   $('gName').textContent=S.name||'Untitled trip';$('gCount').textContent=`${S.people.length} member${S.people.length==1?'':'s'}`;
+  $('invPh').innerHTML=ON()?`<label style="margin-top:8px">Your friend's phone</label><div class="seg" role="group">${[['both','Both'],['android','Android'],['iphone','iPhone']].map(([k,l])=>`<button data-invph="${k}" aria-pressed="${(D.invPhone||'both')===k}">${l}</button>`).join('')}</div><p class="mute" style="margin:4px 0 0">The invite includes the join link and the trip code, with the right steps for that phone.</p>`:'';
   $('waLink').href='https://wa.me/?text='+encodeURIComponent(inviteText());
   renderOnlineBox();
   $('memHelp').textContent=ON()?'Everyone enters their own budget privately on their own phone. Nobody, including the admin, can see anyone else\u2019s number.':'Pass the phone round so each person can enter what they can spend privately. Nobody, including the organiser, can see anyone else\u2019s number.';
@@ -672,12 +681,18 @@ $('expInner').addEventListener('click',e=>{if(!F)return;const t=e.target.closest
   if(d.xdel!=null){S.exp=S.exp.filter(x=>x.id!==F.id);closeSheet();return render()}});
 /* ---------- trips sheet ---------- */
 let delArm=null;
+function joinBanner(){
+  if(IN_APP)return `<div class="card"><p class="mute" style="margin:0">Want join links from WhatsApp to open straight in this app? Turn on Fair Share's links once.</p><a class="btn small ghost" style="margin-top:8px" href="fsapp://linksettings">Open link settings</a></div>`;
+  if(!IS_ANDROID)return '';
+  const code=joinPrefill,fb=encodeURIComponent(APK_URL);
+  const open=code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${fb};end">Open in app</a>`:'';
+  return `<div class="card"><p style="margin:0"><b>On Android?</b> The Fair Share app works best.</p><div class="ebtns">${open}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="mute" style="margin:6px 0 0">Or carry on here in the browser.</p></div>`}
 function renderTrips(){
   $('tripInner').innerHTML=`<div class="shead"><h2 id="trH">Your trips</h2><button class="x" data-tclose aria-label="Close">×</button></div>
   <div class="card">${D.trips.map(t=>`<div class="exp"><button class="x" style="text-align:left;color:var(--ink);font-size:16px" data-tgo="${esc(t.id)}"><b>${esc(t.name||'Untitled trip')}${t.id===S.id?'<span class="badge lime">Open</span>':''}${t.remote?'<span class="badge">Online</span>':''}</b><span class="mute">${t.from&&t.to?esc(fmtD(t.from)+' to '+fmtD(t.to))+' · ':''}${t.people.length} people</span></button><span></span>
    ${D.trips.length>1?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">${delArm===t.id?'Sure?':'×'}</button>`:'<span></span>'}</div>`).join('')}</div>
   <div class="ebtns"><button class="btn small" data-tnew>+ New trip</button><button class="btn small ghost" data-treuse>Reuse this group</button></div>
-  <h2>Join a friend's trip</h2><div class="card"><form id="joinF" autocomplete="off"><label for="myN">Your name</label><input id="myN" value="${esc(D.myName||'')}" maxlength="40" placeholder="What friends call you">
+  <h2>Join a friend's trip</h2>${joinBanner()}<div class="card"><form id="joinF" autocomplete="off"><label for="myN">Your name</label><input id="myN" value="${esc(D.myName||'')}" maxlength="40" placeholder="What friends call you">
    <label for="joinC">Invite code</label><input id="joinC" value="${esc(joinPrefill||'')}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off"><button class="btn" style="margin-top:10px">Join trip</button></form></div>
   <p class="mute">Reuse copies this trip's people and plan into a new trip, with fresh budgets, votes and expenses.</p>
   <h2>Friends list</h2><p class="mute">Everyone you've added to any trip. Add them to a trip from the Group tab.</p>
@@ -705,6 +720,7 @@ function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
+  if(t=q('[data-invph]')){D.invPhone=t.dataset.invph;return render()}
   if(t=q('[data-pie]')){const id=t.dataset.pie;pieSel=pieSel===id?null:id;return renderSpent()}
   if(t=q('[data-addopt]')){const i=+t.dataset.addopt;S.cats[i].o.push(['',0]);S.cats[i].s=S.cats[i].o.length-1;editing=i;focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
   if(t=q('[data-edit]')){editing=+t.dataset.edit;return render()}
@@ -790,6 +806,7 @@ async function sbInit(){if(sb&&me)return sb;if(!online())throw new Error('Online
   me=session.user.id;return sb}
 function amAdmin(){return ON()&&S.people.some(p=>p.id===me&&p.role!=='member')}
 function canEdit(p){return !ON()||p.id===me||amAdmin()}
+const APK_URL=WEB_HOME+'FairShare.apk',IN_APP=location.protocol==='file:',IS_ANDROID=/Android/i.test(navigator.userAgent);
 const inviteLink=()=>ON()&&WEB_URL?`${WEB_URL}#join-${S.remote.code}`:'';
 function snap(t){return{trip:JSON.stringify([t.name,t.from,t.to,t.nights,t.cur,t.cats,t.cover]),
   people:Object.fromEntries(t.people.map(p=>[p.id,JSON.stringify([p.st,p.role,p.sub,p.dep])])),
@@ -877,7 +894,8 @@ async function joinTrip(){const name=$('myN').value.trim(),code=$('joinC').value
   try{await sbInit();const r=await sb.rpc('join_trip',{code,my_name:name});if(r.error)throw r.error;
     let t=D.trips.find(x=>x.remote&&x.remote.id===r.data);if(!t){t=normTrip({name:'',people:[]});t.remote={id:r.data,code};D.trips.push(t)}
     D.sample=false;await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'))}catch(e){toast(errMsg(e))}}
-{const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1];setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
+function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
+hashJoin();addEventListener('hashchange',hashJoin);
 /* ---------- theme + colour ---------- */
 const ICON={dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>'};
 const PRESETS=[['Lime','#ccff00'],['Sky','#38bdf8'],['Coral','#ff6b5b'],['Violet','#a78bfa'],['Amber','#ffb020'],['Pink','#ff5fa2'],['Mint','#2ee6a6'],['Ocean','#2563eb']];
