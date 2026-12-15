@@ -39,11 +39,11 @@
 table.tot{width:100%;border-collapse:collapse;font-size:15px}.tot th,.tot td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .tot th:first-child,.tot td:first-child{text-align:left;white-space:normal}.tot th{font:600 13px Inter;color:var(--mute)}.tot tr:last-child td{border-bottom:0;font-weight:800;color:var(--lt)}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
-.sw{min-height:64px;border-radius:16px;border:2px solid var(--line2);cursor:pointer;display:grid;place-items:end start;padding:8px;font:600 13px Inter;color:#111}
-.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.swc{min-height:56px;min-width:0;border-radius:16px;border:2px solid var(--line2);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font:600 13px Inter;color:#111;overflow-wrap:anywhere}
+.swc[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .custom{display:flex;align-items:center;gap:12px;margin-top:12px}.custom input[type=color]{width:64px;height:48px;padding:2px;border-radius:12px;cursor:pointer}
 .preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}html,body{overflow-x:clip}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 body{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 120px,120px 100%;background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 50% -10%,var(--tint),transparent 60%),linear-gradient(transparent 40%,var(--bg) 95%);pointer-events:none;z-index:-1}
@@ -94,7 +94,7 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .welcome .card{margin:12px 0}.welcome h2{margin:0 0 6px;font-size:20px}.wtip{font-size:14px;color:var(--mute);margin:8px 0 0}
 .wsteps{margin:10px 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.45}.wsteps b{color:var(--ink)}
 .wmore{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.ditem,.dadd{display:grid;grid-template-columns:108px minmax(0,1fr) 74px 40px;gap:6px;align-items:center;margin-top:8px}.ditem input,.dadd input{min-height:44px;padding:0 6px;font-size:15px}.dadd .btn{min-height:44px;padding:0}
+.ditem,.dadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"t t t" "tm c b";gap:6px;align-items:center;margin-top:10px}.ditem>:nth-child(1),.dadd>:nth-child(1){grid-area:tm}.ditem>:nth-child(2),.dadd>:nth-child(2){grid-area:t}.ditem>:nth-child(3),.dadd>:nth-child(3){grid-area:c}.ditem>:nth-child(4),.dadd>:nth-child(4){grid-area:b;justify-self:center}.ditem{padding-bottom:10px;border-bottom:1px solid var(--line)}.ditem input,.dadd input{min-height:44px;padding:0 10px;font-size:15px}.dadd .btn.small{min-height:44px;width:44px;padding:0;font-size:24px;line-height:1}
 .ditem .x{min-height:44px}
 .save .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.save .big{font:800 24px "Inter Tight";color:var(--ink)}.nudge{background:var(--tint2);border:1px solid var(--fixb);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:var(--ink)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.scanbtn{position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}#addRow{margin-top:0}#addRow .btn{flex:1}
@@ -161,14 +161,14 @@ nav.tabs svg{width:24px;height:24px}
 .erow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;margin:8px 0;align-items:center}
 .erow input{min-height:44px}
 .eunit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ebtns .btn{flex:1}
+.ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.ebtns .btn{flex:1;min-width:max-content;white-space:nowrap;margin:0}
 .addcat{margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.seg button{flex:1 1 0;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 8px;font:600 13px Inter;cursor:pointer;white-space:nowrap}
+.seg button{flex:1 1 0;border:1px solid var(--line2);background:var(--card2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 8px;font:600 13px Inter;cursor:pointer;white-space:nowrap;min-width:max-content}
 .seg button[aria-pressed=true]{border-color:var(--lt);color:var(--lime-ink);background:var(--lime)}
 .over{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .over.on{display:block}.over .inner{max-width:460px;margin:0 auto}
-.over h2{margin-top:8px}
+.over h2{margin-top:8px}.over .inner>h2{margin-top:28px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:6px 0}
 .item{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
@@ -198,12 +198,26 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 nav.tabs button{font-size:11px;white-space:nowrap;letter-spacing:-.2px}
 .mrow .who b,.mrow .tag{display:block}
 a.btn{text-decoration:none;text-align:center}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font:600 14px Inter;max-width:90vw;z-index:20;display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font:600 14px Inter;max-width:90vw;width:max-content;text-align:center;z-index:20;display:none}
 #toast.on{display:block}
 .qr{background:#fff;padding:10px;border-radius:12px;width:180px;height:180px;margin:10px auto}.qr svg{width:100%;height:100%}
 .code{font:800 26px "Inter Tight";letter-spacing:.06em;color:var(--lt);text-align:center;margin:6px 0}
 .msg{padding:8px 0;border-bottom:1px solid var(--line)}.msg:last-child{border-bottom:0}.msg.mine b{color:var(--lt)}
 .chatlist{max-height:320px;overflow:auto;display:flex;flex-direction:column-reverse}
+.helpbtn{font:800 18px "Inter Tight"}
+.wskip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;background:none;border:1px solid var(--line2);color:var(--mute);border-radius:999px;min-height:40px;padding:0 16px;font:600 14px Inter;cursor:pointer}
+.tour{position:fixed;inset:0;z-index:60}.tour.hide{display:none}
+.tour .tshade{position:absolute;inset:0;background:#000a}
+.tour .tspot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px #000b,0 0 0 2px var(--lime);transition:all .25s ease;pointer-events:none}
+.tour .tcard{position:absolute;left:12px;right:12px;max-width:440px;margin:0 auto;background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:18px 18px 14px;box-shadow:0 12px 40px #0008;color:var(--ink)}
+.tour .tcard.mid{top:50%;transform:translateY(-50%)}
+.tour .tstep{font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--lt);margin:0 0 6px}
+.tour h2{margin:0 0 6px;font:800 22px/1.15 "Inter Tight"}.tour p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
+.tour .tbar{display:flex;align-items:center;gap:8px;margin-top:16px}.tour .tbar .sp{flex:1}
+.tour .tdots{display:flex;gap:5px}.tour .tdots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.tour .tdots i.on{background:var(--lime);width:16px;border-radius:3px}
+.tour .tskip{white-space:nowrap;background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tour .btn{min-height:44px}
+@media(max-width:400px){.tour .tdots{display:none}}
 </style>
 <script>try{var t=(JSON.parse(localStorage.getItem("fairshare-v1"))||{}).theme||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.fs=t}catch(e){document.documentElement.dataset.fs="dark"}</script>
 </head>
@@ -212,6 +226,7 @@ a.btn{text-decoration:none;text-align:center}
   <header class="top">
     <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="var(--lime)"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="var(--lime-ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
     <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
+    <button class="themebtn helpbtn" id="helpBtn" aria-label="How Fair Share works (tutorial)" title="Tutorial">?</button>
     <button class="themebtn" id="themeBtn" aria-label="Theme"></button>
     <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
   </header>
@@ -337,6 +352,7 @@ a.btn{text-decoration:none;text-align:center}
 
 <div class="over" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumH"><div class="inner" id="sumInner"></div></div>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-labelledby="wH"></div>
+<div id="tour" class="tour hide" role="dialog" aria-modal="true" aria-labelledby="tuH"><div class="tshade"></div><div class="tspot"></div><div class="tcard" id="tuCard"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="supabase.js"></script>
 <script src="qrcode.js"></script>
@@ -1092,7 +1108,7 @@ async function linkDevice(code){code=(code||'').replace(/[^0-9a-z]/gi,'').toUppe
     let open=null;for(const tr of q.data){let t=D.trips.find(x=>x.remote&&x.remote.id===tr.id);if(!t){t=normTrip({name:tr.name||'',people:[]});t.remote={id:tr.id,code:tr.invite_code};D.trips.push(t)}
       try{await pull(t)}catch(e){}if(!open||tr.invite_code===joinPrefill)open=t}
     const mine=open.people.find(p=>p.id===me);if(mine)D.myName=mine.n;
-    D.sample=false;D.welcomed=true;closeWelcome();joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(open);
+    D.sample=false;D.welcomed=true;closeWelcome();joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(open);;maybeTour()
     toast(`This device is linked${mine?' as '+mine.n:''}. ${q.data.length} trip${q.data.length>1?'s':''} added.`)}
   catch(e){toast(/redeem_link_code/.test(String(e&&e.message))?'Device linking isn’t set up on the server yet. Ask the trip owner to run devices.sql.':errMsg(e))}}
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-linkf]');if(!f)return;e.preventDefault();e.stopPropagation();linkDevice($(f.dataset.linkf).value)},true);
@@ -1114,7 +1130,7 @@ async function joinTrip(nm,cd){const name=(nm??$('myN').value).trim(),code=(cd??
   if(!name)return toast('Add your name first');if(!code)return toast('Enter the invite code');D.myName=name;
   try{await sbInit();const r=await sb.rpc('join_trip',{code,my_name:name});if(r.error)throw r.error;
     let t=D.trips.find(x=>x.remote&&x.remote.id===r.data);if(!t){t=normTrip({name:'',people:[]});t.remote={id:r.data,code};D.trips.push(t)}
-    D.sample=false;D.welcomed=true;closeWelcome();await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'))}catch(e){toast(errMsg(e))}}
+    D.sample=false;D.welcomed=true;closeWelcome();await pull(t);joinPrefill='';history.replaceState(null,'',location.pathname);openTrip(t);toast('You joined '+(t.name||'the trip'));maybeTour()}catch(e){toast(errMsg(e))}}
 const ONLINE_OK=IN_APP||(/^https?:$/.test(location.protocol)&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname));
 const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let wMode='new';
@@ -1122,7 +1138,7 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
   let tip='';
   if(!IN_APP&&IS_ANDROID)tip=`<div class="card"><p style="margin:0"><b>On Android?</b> The Fair Share app works best.</p><div class="ebtns">${code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end">Open in app</a>`:''}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="wtip">Or join right here in the browser.</p></div>`;
   else if(!IN_APP&&IS_IOS&&!STANDALONE)tip=`<p class="wtip">On iPhone: after joining, tap the Share button in Safari, then "Add to Home Screen" to keep Fair Share as an app.</p>`;
-  $('welcome').innerHTML=`<div class="win"><div class="wlogo">${logo}Fair Share</div>
+  $('welcome').innerHTML=`<button type="button" class="wskip" data-wskip>Skip intro</button><div class="win"><div class="wlogo">${logo}Fair Share</div>
    <h1 id="wH">Plan trips your <em>whole group</em> can afford.</h1>
    <ul class="wpts"><li><span class="wi">1</span><span><b>Budgets stay private</b>Everyone adds what they can spend on their own phone. Nobody sees anyone else's number.</span></li>
    <li><span class="wi">2</span><span><b>No awkward thumbs-up</b>The app tells the group if the plan fits everyone, and suggests cheaper swaps if it doesn't.</span></li>
@@ -1145,11 +1161,53 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
 function closeWelcome(){$('welcome').classList.add('hide');document.body.style.overflow=''}
 $('welcome').addEventListener('submit',e=>{e.preventDefault();joinTrip($('wName').value,$('wCode').value)});
 $('welcome').addEventListener('click',e=>{const m=e.target.closest('[data-wmode]');if(m){const nm=$('wName')&&$('wName').value;if(nm)D.myName=nm;wMode=m.dataset.wmode;openWelcome();const f=$(wMode==='link'?'wLink':'wName');if(f)f.focus();return}
-  const t=e.target.closest('[data-wnew],[data-wlook]');if(!t)return;D.welcomed=true;joinPrefill='';history.replaceState(null,'',location.pathname);closeWelcome();
-  if(t.dataset.wnew!=null){const tr=blankTrip();D.trips.push(tr);D.sample=false;openTrip(tr)}else{save();render()}});
+  const t=e.target.closest('[data-wnew],[data-wlook],[data-wskip]');if(!t)return;D.welcomed=true;joinPrefill='';history.replaceState(null,'',location.pathname);closeWelcome();
+  if(t.dataset.wskip!=null)D.toured=true;
+  if(t.dataset.wnew!=null){const tr=blankTrip();D.trips.push(tr);D.sample=false;openTrip(tr)}else{save();render()}maybeTour()});
 function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();if(ONLINE_OK){setTimeout(openWelcome,50);return}setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
 try{const sp=S&&daysToTrip()>0&&savePlan();if(sp&&sp.due&&D.svNudged!==today()){D.svNudged=today();setTimeout(()=>toast(`Saving day: put aside ${money(sp.monthly)} for ${S.name||'your trip'}`),1500)}}catch(e){}
 hashJoin();if(!joinPrefill&&ONLINE_OK&&D.sample&&!D.welcomed)setTimeout(openWelcome,50);addEventListener('hashchange',hashJoin);
+/* ---------- tutorial tour ---------- */
+const TOUR=[
+ {mid:1,h:'Quick tour?',p:'See how Fair Share works in about 30 seconds. You can skip it now and replay it any time from the ? button at the top.'},
+ {v:'plan',el:'#ticket',h:'Your trip ticket',p:'This shows what the trip costs. Switch between each person and the whole group. Tap the trip name to rename it.'},
+ {v:'plan',el:'#cats>.card',h:'Plan the trip',p:'Pick an option for travel, stay, food and activities. Add your own options with any amount, and the price updates as you go.'},
+ {v:'days',tab:1,h:'Day by day',p:'Lay out what you will do each day of the trip.'},
+ {v:'group',tab:1,h:'Bring your friends',p:'Invite friends with a link or trip code. Each person joins on their own phone.'},
+ {v:'check',tab:1,h:'Can everyone afford it?',p:'Everyone types the most they can spend, privately. Nobody sees anyone else’s number. The app only says if the plan fits the whole group, and suggests cheaper swaps if it doesn’t.'},
+ {v:'vote',tab:1,h:'Decide together',p:'Ask who is really in and run quick polls, so nobody hides behind a thumbs-up.'},
+ {v:'spent',tab:1,h:'Split what you spend',p:'Add expenses or scan a bill during the trip. Fair Share works out who owes whom and lets you settle up with UPI.'},
+ {v:'plan',el:'#tripBtn',h:'More than one trip?',p:'Switch trips or start a new one here. The ? button next to it replays this tour.'},
+ {mid:1,end:1,h:'You’re all set',p:'Start by planning your trip, then invite your friends from the Group tab.'}];
+let tourI=0,tourFrom='plan';
+function tourTarget(st){if(st.mid)return null;return document.querySelector(st.tab?`nav.tabs button[data-v="${st.v}"]`:st.el)}
+function tourDraw(){const st=TOUR[tourI],card=$('tuCard'),spot=document.querySelector('#tour .tspot'),n=TOUR.length;
+  if(st.v&&view!==st.v)show(st.v);
+  const t=tourTarget(st);
+  const dots=TOUR.map((_,i)=>`<i class="${i===tourI?'on':''}"></i>`).join('');
+  card.innerHTML=`${tourI&&!st.end?`<p class="tstep">Step ${tourI} of ${n-2}</p>`:''}<h2 id="tuH">${st.h}</h2><p>${st.p}</p>
+   <div class="tbar">${st.end?'':`<button class="tskip" data-tu="skip">${tourI?'Skip tour':'Skip intro'}</button>`}<span class="sp"></span>${tourI&&!st.end?`<span class="tdots" aria-hidden="true">${dots}</span>`:''}
+   ${tourI>0&&!st.end?`<button class="btn small ghost" data-tu="back" aria-label="Back">Back</button>`:''}
+   <button class="btn small" data-tu="next">${tourI===0?'Show me':st.end?'Let’s go':'Next'}</button></div>`;
+  document.querySelector('#tour .tshade').style.display=t?'none':'';
+  if(!t){spot.style.cssText='display:none';card.className='tcard mid';card.style.top=card.style.bottom='';return}
+  if(!st.tab){t.scrollIntoView({block:'start'});scrollBy(0,-12)}
+  requestAnimationFrame(()=>{const r=t.getBoundingClientRect(),pad=6,H=innerHeight;
+    const top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad,top+H*.5);
+    spot.style.cssText=`display:block;left:${Math.max(4,r.left-pad)}px;top:${top}px;width:${Math.min(innerWidth-8,r.width+pad*2)}px;height:${bot-top}px`;
+    card.className='tcard';const below=(top+bot)/2<H/2;
+    if(below){card.style.top=(bot+12)+'px';card.style.bottom=''}else{card.style.bottom=(H-top+12)+'px';card.style.top=''}});
+  setTimeout(()=>{const b=card.querySelector('[data-tu=next]');if(b)b.focus({preventScroll:true})},30)}
+function startTour(){if(!$('welcome').classList.contains('hide'))return;tourI=0;tourFrom=view||'plan';$('tour').classList.remove('hide');document.body.style.overflow='hidden';tourDraw()}
+function endTour(){D.toured=true;save();$('tour').classList.add('hide');document.body.style.overflow='';show(tourI===0?tourFrom:'plan')}
+function maybeTour(){if(!D.toured)setTimeout(startTour,350)}
+$('tour').addEventListener('click',e=>{const b=e.target.closest('[data-tu]');if(!b)return;const a=b.dataset.tu;
+  if(a==='skip')return endTour();if(a==='back'){tourI=Math.max(0,tourI-1);return tourDraw()}
+  if(tourI>=TOUR.length-1)return endTour();tourI++;tourDraw()});
+addEventListener('keydown',e=>{if($('tour').classList.contains('hide'))return;if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')document.querySelector('#tour [data-tu=next]').click();else if(e.key==='ArrowLeft'&&tourI>0){tourI--;tourDraw()}});
+addEventListener('resize',()=>{if(!$('tour').classList.contains('hide'))tourDraw()});
+$('helpBtn').addEventListener('click',()=>{tourI=0;startTour();tourI=1;tourDraw()});
+setTimeout(()=>{if($('welcome').classList.contains('hide')&&!joinPrefill)maybeTour()},400);
 /* ---------- theme + colour ---------- */
 const ICON={dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg>'};
 const PRESETS=[['Lime','#ccff00'],['Sky','#38bdf8'],['Coral','#ff6b5b'],['Violet','#a78bfa'],['Amber','#ffb020'],['Pink','#ff5fa2'],['Mint','#2ee6a6'],['Ocean','#2563eb']];
@@ -1170,7 +1228,7 @@ function applyTheme(){setTimeout(()=>{try{if(view==='spent')renderSpent()}catch(
 function renderLook(){const t=D.theme||'dark',acc=(D.accent||'#ccff00').toLowerCase();
   $('lookInner').innerHTML=`<div class="shead"><h2 id="lkH">Look</h2><button class="x" data-lclose aria-label="Close">×</button></div>
   <div class="card"><label>Theme</label><div class="seg" role="group">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([k,l])=>`<button data-th="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div><p class="mute">Auto follows your phone's light or dark setting.</p></div>
-  <div class="card"><label>Colour</label><div class="swatches">${PRESETS.map(([n,c])=>`<button class="sw" data-acc="${c}" style="background:${c};color:${contrast(hx(c),[0,0,0])>=contrast(hx(c),[255,255,255])?'#111':'#fff'}" aria-pressed="${acc===c}">${n}</button>`).join('')}</div>
+  <div class="card"><label>Colour</label><div class="swatches">${PRESETS.map(([n,c])=>`<button class="swc" data-acc="${c}" style="background:${c};color:${contrast(hx(c),[0,0,0])>=contrast(hx(c),[255,255,255])?'#111':'#fff'}" aria-pressed="${acc===c}">${n}</button>`).join('')}</div>
    <div class="custom"><input type="color" id="accPick" value="${esc(acc)}" aria-label="Pick any colour"><span>Any colour you like</span></div>
    <div class="preview"><button class="btn small">Button</button><span class="chip" aria-pressed="true" style="display:inline-flex;align-items:center">Selected</span><span class="num" style="font-size:28px;color:var(--lt);font-weight:800">${esc(S.cur)}568</span></div>
    <p class="mute">Text in your colour is automatically adjusted so it stays readable.</p></div>`}
@@ -1179,7 +1237,7 @@ $('lookInner').addEventListener('click',e=>{const b=e.target.closest('button');i
   if(d.lclose!=null)return $('lookSheet').classList.remove('on');
   if(d.th){D.theme=d.th;applyTheme();save();renderLook()}
   if(d.acc){D.accent=d.acc;applyTheme();save();renderLook()}});
-$('lookInner').addEventListener('input',e=>{if(e.target.id==='accPick'){D.accent=e.target.value.toLowerCase();applyTheme();save();document.querySelectorAll('#lookInner .sw').forEach(s=>s.setAttribute('aria-pressed',s.dataset.acc===D.accent))}});
+$('lookInner').addEventListener('input',e=>{if(e.target.id==='accPick'){D.accent=e.target.value.toLowerCase();applyTheme();save();document.querySelectorAll('#lookInner .swc').forEach(s=>s.setAttribute('aria-pressed',s.dataset.acc===D.accent))}});
 mq.addEventListener&&mq.addEventListener('change',()=>{if(D.theme==='auto')applyTheme()});
 applyTheme();
 render();
