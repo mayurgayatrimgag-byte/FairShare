@@ -78,6 +78,14 @@ header.top{padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;ali
 .plegend td{padding:9px 0;border-top:1px solid var(--line);text-align:right;color:var(--ink)}.plegend td:last-child,.plegend th:last-child{width:52px;color:var(--mute)}.plegend tr{cursor:pointer}.plegend tr.on td{font-weight:700}
 .plegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:10px;vertical-align:-1px}
 .psum{display:flex;justify-content:space-between;padding:8px 0 0;color:var(--mute);font-size:14px}.psum b{color:var(--ink)}
+.quad .qtog{margin:10px 0 2px}.qchart{display:block;width:100%;margin:8px 0 0;overflow:visible;font-family:Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.qbox{fill:none;stroke:var(--line2);stroke-width:1.2}.qshade{fill:var(--tint)}.qmid{stroke:var(--line2);stroke-width:1.2}
+.qtag{fill:var(--card2);stroke:var(--line2)}.qtagt{font:700 9.5px Inter,sans-serif;letter-spacing:.06em;fill:var(--mute)}
+.qdot{fill:var(--lt);stroke:var(--card);stroke-width:2;cursor:pointer;transition:r .15s}.qdot.dim{opacity:.35}
+.qlab{font:500 11px Inter,sans-serif;fill:var(--ink);cursor:pointer}.qlab.on{font-weight:700}.qax{font:600 10px Inter,sans-serif;letter-spacing:.04em;fill:var(--mute);text-transform:uppercase}
+html[data-fs=light] .qshade{fill:#0b16320a}html[data-fs=light] .qtag{fill:#fff}
+.qdet{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px}.qq{display:inline-block;font:700 11px Inter;letter-spacing:.04em;color:var(--lt);margin-right:4px}
+.qgrps{margin-top:8px;border-top:1px solid var(--line)}.qgrp{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}.qgrp .linkbtn{font-size:14px}.qgrp .linkbtn.on{font-weight:700}
 .pcat{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.pcat summary{cursor:pointer;color:var(--lt);font-weight:600;min-height:32px}
 .upitog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 0 10px;border-bottom:1px solid var(--line)}.upitog>span{display:flex;flex-direction:column;gap:2px}.upitog .mute{font-size:13px}
 .sw{flex:none;width:52px;height:32px;min-height:0;padding:0;border-radius:99px;border:1px solid var(--line2);background:var(--card2);position:relative;cursor:pointer}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:left .15s}
@@ -434,7 +442,7 @@ function sampleTrip(){const all={p1:1,p2:1,p3:1,p4:1};return{id:uid(),name:'Beac
     {n:'Food',u:'day',o:[['Restaurants',35],['Mix',22],['Cook together',12]],s:1},
     {n:'Activities',u:'trip',o:[['Diving trip',120],['Kayak + market',50],['Beach days',0]],s:0}],
   people:[{id:'p1',n:'Maya',b:400,st:'in',role:'admin',sub:'',dep:true},{id:'p2',n:'Leo',b:900,st:'in',role:'co-admin',sub:'',dep:true},{id:'p3',n:'Sam',b:650,st:'maybe',role:'member',sub:'Car 2',dep:false},{id:'p4',n:'Priya',b:null,st:'in',role:'member',sub:'Car 2',dep:false}],
-  exp:[ex('Villa deposit',140,'Stay',{p2:140},all,'2027-03-14'),ex('Groceries',48,'Food',{p1:48},all,'2027-03-14'),ex('Taxi from the station',30,'Transport',{p3:30},{p1:1,p3:1,p4:1},'2027-03-14')],
+  exp:[ex('Villa deposit',140,'Stay',{p2:140},all,'2027-03-14'),ex('Groceries',48,'Food',{p1:48},all,'2027-03-14'),ex('Taxi from the station',30,'Transport',{p3:30},{p1:1,p3:1,p4:1},'2027-03-14'),ex('Beach shack dinner',44,'Food',{p2:44},all,'2027-03-15'),ex('Chai and snacks',9,'Food',{p4:9},all,'2027-03-15'),ex('Scooter rental',36,'Transport',{p1:36},{p1:1,p2:1},'2027-03-15'),ex('Diving trip',120,'Activities',{p3:120},{p2:1,p3:1},'2027-03-16'),ex('Chai and snacks',8,'Food',{p1:8},all,'2027-03-16'),ex('Sunglasses',15,'Shopping',{p4:15},{p4:1},'2027-03-16')],
   notes:[{id:uid(),t:'Villa check-in is after 2pm. Bring your ID.',ts:Date.now()}],
   polls:[{id:uid(),q:'Which weekend works?',opts:[{id:uid(),t:'14 to 17 March',v:{p1:'in',p2:'in',p3:'maybe'}},{id:uid(),t:'21 to 24 March',v:{p1:'out',p2:'in',p4:'in'}}]}],
   pooled:null}}
@@ -962,13 +970,59 @@ function pieCard(grp,total,plan,byCat){
    <div class="psum"><span>Planned per person</span><b class="num">${money2(plan)}</b></div>
    ${Object.keys(byCat).length>1?`<details class="pcat"><summary>By category</summary>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bal"><span>${esc(c)}</span><span class="num">${money2(v)}</span></div>`).join('')}</details>`:''}</div>`;
 }
+/* ---------- spending quadrant ---------- */
+let quadMode='cat',quadSel=null;
+const QUADS={cat:{x:'How often you pay',y:'How much in total',tl:'BIG ONE-OFFS',tr:'MAIN COSTS',bl:'SMALL STUFF',br:'ADDS UP',
+  why:{tl:'Paid once or twice but cost a lot. Book these early and compare prices.',tr:'Paid often and cost the most. This is where most of the money goes.',bl:'Rare and cheap. Nothing to worry about.',br:'Small payments that keep coming. Easy to miss, so keep an eye on them.'}},
+ exp:{x:'How many people share it',y:'How much it cost',tl:'BIG, FEW PEOPLE',tr:'BIG GROUP COSTS',bl:'SMALL EXTRAS',br:'SMALL GROUP BITS',
+  why:{tl:'Cost a lot but only a few people shared it.',tr:'Cost a lot and almost everyone shared it.',bl:'Cheap and only for a few people.',br:'Cheap and shared by most of the group.'}}};
+function quadPts(grp){const sg=x=>x.kind==='refund'?-1:1;
+  if(quadMode==='exp')return grp.filter(x=>x.kind==='exp').map(x=>{const o=owed(x);return{id:x.id,n:x.w||'Expense',x:Object.values(o).filter(v=>v>0.005).length,y:x.oa*(x.rate||1),cnt:1}}).filter(p=>p.y>0);
+  const m={};grp.forEach(x=>{const c=x.cat||'Other',p=m[c]||(m[c]={id:'c:'+c,n:c,x:0,y:0});if(x.kind==='exp')p.x++;p.y+=sg(x)*x.oa*(x.rate||1)});
+  return Object.values(m).filter(p=>p.y>0.005)}
+function quadScale(v,mid,max){return v<=mid?(mid>0?v/mid*0.5:0.5):0.5+(v-mid)/(max-mid)*0.5}
+function quadCard(grp,total){const Q=QUADS[quadMode],pts=quadPts(grp);
+  const tog=`<div class="seg qtog" role="group" aria-label="Plot by">${[['cat','Categories'],['exp','Expenses']].map(([v,l])=>`<button type="button" data-quadm="${v}" aria-pressed="${quadMode===v}">${l}</button>`).join('')}</div>`;
+  const head=`<h3 class="ptitle">Where the money goes</h3><p class="mute" style="margin:2px 0 0">${quadMode==='cat'?'Each dot is a spending category. Right means paid more often, up means more money in total.':'Each dot is one expense. Right means more people shared it, up means it cost more.'} The lines mark the middle of this trip.</p>${tog}`;
+  if(pts.length<2)return `<div class="card pie quad">${head}<p class="mute">Add expenses in at least two ${quadMode==='cat'?'categories':'amounts'} and they'll show up on the chart.</p></div>`;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const xmid=quadMode==='exp'?Math.max(1,S.people.length)/2:xs.reduce((a,b)=>a+b,0)/xs.length,ymid=ys.reduce((a,b)=>a+b,0)/ys.length;
+  const xmax=Math.max(xmid*2,Math.max(...xs)*1.12,xmid+1),ymax=Math.max(ymid*2,Math.max(...ys)*1.12);
+  const W=320,H=300,L=22,T=6,PW=W-L-4,PH=H-T-22;
+  const X=v=>L+12+quadScale(v,xmid,xmax)*(PW-24),Y=v=>T+PH-30-quadScale(v,ymid,ymax)*(PH-60);
+  const cx=L+PW/2,cy=T+PH/2;
+  const qof=p=>(p.y>=ymid?'t':'b')+(p.x>=xmid?'r':'l');
+  // jitter equal points so they don't sit on top of each other
+  const seen={};const P=pts.map(p=>{let px=X(p.x),py=Y(p.y);const k=Math.round(px/6)+','+Math.round(py/6);const n=seen[k]=(seen[k]||0)+1;if(n>1){const a=n*2.1;px+=Math.cos(a)*7*Math.ceil(n/3);py+=Math.sin(a)*7*Math.ceil(n/3)}return{...p,px,py,q:qof(p)}});
+  // labels: biggest first, try right, left, above, below; skip if no room
+  const tagw=t=>t.length*6.3+16,placed=[[L+PW/4,T+6,Q.tl],[cx+PW/4,T+6,Q.tr],[L+PW/4,T+PH-22,Q.bl],[cx+PW/4,T+PH-22,Q.br]].map(([x,y,t])=>({x:x-tagw(t)/2,y,w:tagw(t),h:16})),lab=[],maxLab=quadMode==='exp'?8:12;
+  P.forEach(p=>placed.push({x:p.px-6,y:p.py-6,w:12,h:12,id:p.id}));
+  const hit=(r)=>r.x<L+2||r.x+r.w>L+PW-2||r.y<T+2||r.y+r.h>T+PH-2||placed.some(o=>o.id!==r.id&&r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y);
+  P.slice().sort((a,b)=>b.y-a.y).forEach((p,i)=>{if(i>=maxLab&&p.id!==quadSel)return;const t=p.n.length>14?p.n.slice(0,13)+'…':p.n,w=t.length*6.4+2,h=13;
+    for(const[dx,dy,an] of [[8,-3,'start'],[-8,-3,'end'],[0,-10,'middle'],[0,16,'middle']]){const x0=an==='start'?p.px+dx:an==='end'?p.px+dx-w:p.px-w/2,r={x:x0,y:p.py+dy-10,w,h,id:p.id};
+      if(!hit(r)){placed.push(r);lab.push(`<text x="${p.px+dx}" y="${p.py+dy}" text-anchor="${an}" class="qlab${quadSel===p.id?' on':''}" data-quad="${esc(p.id)}">${esc(t)}</text>`);break}}});
+  const qlab=(x,y,s)=>{const w=s.length*6.3+16;return `<rect x="${x-w/2}" y="${y}" width="${w}" height="16" rx="3" class="qtag"/><text x="${x}" y="${y+11.5}" text-anchor="middle" class="qtagt">${s}</text>`};
+  const svg=`<svg viewBox="0 0 ${W} ${H}" class="qchart" role="img" aria-label="Quadrant chart of where the trip money goes">
+   <rect x="${L}" y="${T}" width="${PW}" height="${PH}" class="qbox"/>
+   <rect x="${cx}" y="${T}" width="${PW/2}" height="${PH/2}" class="qshade"/><rect x="${L}" y="${cy}" width="${PW/2}" height="${PH/2}" class="qshade"/>
+   <line x1="${cx}" y1="${T}" x2="${cx}" y2="${T+PH}" class="qmid"/><line x1="${L}" y1="${cy}" x2="${L+PW}" y2="${cy}" class="qmid"/>
+   ${qlab(L+PW/4,T+6,Q.tl)}${qlab(cx+PW/4,T+6,Q.tr)}${qlab(L+PW/4,T+PH-22,Q.bl)}${qlab(cx+PW/4,T+PH-22,Q.br)}
+   ${P.map(p=>`<circle cx="${p.px}" cy="${p.py}" r="${quadSel===p.id?8:6}" class="qdot${quadSel&&quadSel!==p.id?' dim':''}" data-quad="${esc(p.id)}"><title>${esc(p.n)}: ${money2(p.y)}</title></circle><circle cx="${p.px}" cy="${p.py}" r="16" fill="transparent" data-quad="${esc(p.id)}" style="cursor:pointer"/>`).join('')}
+   ${lab.join('')}
+   <text x="${L}" y="${H-4}" class="qax">${Q.x} →</text>
+   <text transform="translate(12 ${T+PH}) rotate(-90)" class="qax">${Q.y} →</text></svg>`;
+  const s=P.find(p=>p.id===quadSel);
+  const det=s?`<div class="qdet"><b>${esc(s.n)}</b> · <span class="num">${money2(s.y)}</span> · ${quadMode==='cat'?`${s.x} payment${s.x===1?'':'s'} · ${Math.round(s.y/total*100)}% of spending`:`shared by ${s.x} of ${S.people.length}`}<p class="mute" style="margin:4px 0 0"><span class="qq">${Q[s.q].toLowerCase().replace(/^./,c=>c.toUpperCase())}</span> ${Q.why[s.q]}</p></div>`:`<p class="mute" style="margin:6px 0 0;font-size:13px">Tap a dot for details.</p>`;
+  const groups=['tr','tl','br','bl'].map(q=>{const it=P.filter(p=>p.q===q).sort((a,b)=>b.y-a.y);if(!it.length)return '';
+    return `<div class="qgrp"><span class="qq">${Q[q].toLowerCase().replace(/^./,c=>c.toUpperCase())}</span><span>${it.slice(0,6).map(p=>`<button class="linkbtn${quadSel===p.id?' on':''}" data-quad="${esc(p.id)}">${esc(p.n)}</button>`).join(', ')}${it.length>6?` and ${it.length-6} more`:''}</span></div>`}).join('');
+  return `<div class="card pie quad">${head}${svg}${det}<div class="qgrps">${groups}</div></div>`}
 function renderSpent(){
   if(!S.people.length){$('sTop').innerHTML='<div class="card"><p>Add friends on the Group tab first.</p></div>';$('addRow').classList.add('hide');$('sBody').innerHTML='';return}
   $('addRow').classList.remove('hide');
   const grp=S.exp.filter(x=>x.status==='ok'&&(x.kind==='exp'||x.kind==='refund'));
   const total=grp.reduce((t,x)=>t+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1),0),each=total/S.people.length,plan=costOf(cur());
   const byCat={};grp.forEach(x=>byCat[x.cat||'Other']=(byCat[x.cat||'Other']||0)+(x.kind==='refund'?-1:1)*x.oa*(x.rate||1));
-  $('sTop').innerHTML=pieCard(grp,total,plan,byCat)+(total>0?`<button class="btn ghost" style="width:100%;margin-bottom:10px" data-summary>Share trip summary image</button>`:'');
+  $('sTop').innerHTML=pieCard(grp,total,plan,byCat)+(total>0?quadCard(grp,total):'')+(total>0?`<button class="btn ghost" style="width:100%;margin-bottom:10px" data-summary>Share trip summary image</button>`:'');
   const b=balances(),st=settlements(b);
   const pend=S.exp.filter(x=>x.status==='pending');
   const list=arr=>arr.length?arr.map(x=>`<div class="exp" data-open="${esc(x.id)}" style="cursor:pointer"><span><b>${esc(x.w)}${x.status==='pending'?'<span class="badge red">Needs approval</span>':''}${x.ocur&&x.ocur!==S.cur?`<span class="badge">${esc(x.ocur)}${x.oa}</span>`:''}</b><span class="mute">${x.date?esc(fmtD(x.date))+' · ':''}${x.cat?esc(x.cat)+' · ':''}${expLine(x)}</span></span><span class="num ${x.kind==='refund'?'pos':''}">${x.kind==='refund'?'−':''}${money2(x.oa*(x.rate||1))}</span>${x.status==='pending'?`<button class="btn small" data-approve="${esc(x.id)}">OK</button>`:'<span></span>'}</div>`).join(''):'<p class="mute">Nothing here yet.</p>';
@@ -1101,7 +1155,7 @@ $('tripBtn').addEventListener('click',()=>{delArm=null;renderTrips();$('tripShee
 /* ---------- routing + events ---------- */
 let view='plan',pendingFix=null,poolStage=0,rmBlocked=null,editing=-1,focusNew=null,moreOpen=-1;
 const VIEWS=['plan','days','group','vote','check','spent'];
-function show(v){view=v;poolStage=0;pieSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
+function show(v){view=v;poolStage=0;pieSel=null;quadSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
   ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();try{renderTodoBar()}catch(e){}save();if(ON()&&!fromPull)schedulePush()}
@@ -1113,6 +1167,8 @@ document.querySelector('main').addEventListener('click',e=>{
   if(t=q('[data-upisave]'))return saveUpi(t.dataset.upisave);
   if(t=q('[data-copy]')){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('UPI ID copied'),()=>toast(v));return}
   if(t=q('[data-invph]')){D.invPhone=t.dataset.invph;return render()}
+  if(t=q('[data-quadm]')){quadMode=t.dataset.quadm;quadSel=null;return renderSpent()}
+  if(t=q('[data-quad]')){const id=t.dataset.quad;quadSel=quadSel===id?null:id;return renderSpent()}
   if(t=q('[data-pie]')){const id=t.dataset.pie;pieSel=pieSel===id?null:id;return renderSpent()}
   if(t=q('[data-addopt]')){const i=+t.dataset.addopt;S.cats[i].o.push(['',0]);S.cats[i].s=S.cats[i].o.length-1;editing=i;focusNew=`[data-on="${i},${S.cats[i].o.length-1}"]`;return render()}
   if(t=q('[data-edit]')){editing=+t.dataset.edit;return render()}
