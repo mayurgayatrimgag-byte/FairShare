@@ -645,11 +645,11 @@ function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'o
     <div><label for="ePp">People in car</label><input id="ePp" type="number" inputmode="numeric" min="1" data-ef="ppl" value="${esc(e.ppl)}"></div></div>
     <p class="mute" style="margin:8px 0 0">Fuel only, ${way}, split between ${e.ppl} ${+e.ppl===1?'person':'people'}. Tolls and parking not included.</p>`,each,estBook('car',e),'Car fuel')}
   if(fr){[['train','Train'],['bus','Bus'],['flight','Flight']].forEach(([k,l])=>{const m=fr[k];
-    if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">No ${l.toLowerCase()} on this route, or no prices found.</p></div>`;return}
+    if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">${fr.basis==='distance'&&k==='flight'?'Too short a trip for flying.':'No '+l.toLowerCase()+' on this route, or no prices found.'}</p></div>`;return}
     const each=(m.low+m.high)/2*mul;
     h+=estCard(k,l+` <span class="badge">approx</span>`,`<p style="margin:4px 0"><b class="num">${money(m.low*mul)} to ${money(m.high*mul)}</b> <span class="mute">${way}</span></p>
     <p class="mute" style="margin:0">${m.hours?'About '+hrs(m.hours)+' each way. ':''}${esc(m.note||'')}</p>`,each,estBook(k,e,m),l)});
-    h+=`<div class="card"><p class="mute" style="margin:0">Train, bus and flight prices come from a web search by AI${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They're a rough guide and can be wrong, so check the real price before you book. "Add as option" uses the middle of the range.</p>
+    h+=`<div class="card"><p class="mute" style="margin:0">${fr.basis==='distance'?'Train, bus and flight prices are worked out from the road distance using typical fares per km. They\'re a rough guide, so check the real price before you book.':`Train, bus and flight prices come from ${fr.grounded===false?'AI, without a live web search,':'a web search by AI'}${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They\'re a rough guide and can be wrong, so check the real price before you book.`} "Add as option" uses the middle of the range.</p>
     ${fr.sources&&fr.sources.length?`<p class="mute estsrc" style="margin:8px 0 0">Sources: ${fr.sources.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||'link')}</a>`).join(' · ')}</p>`:''}
     ${fr.suggest?`<iframe class="gsug" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">'+fr.suggest)}"></iframe>`:''}</div>`}
   $('estInner').innerHTML=h}
@@ -658,12 +658,21 @@ async function estCall(body){await sbInit();const{data,error}=await sb.functions
   if(error){let j=null;try{j=await error.context.json()}catch(x){}if(j&&j.error)return j;throw error}return data}
 function estErr(j){if(!j||!j.error)return'';if(j.error==='setup')return'Price estimates aren\'t switched on yet (setup missing: '+(j.what||'API keys')+').';
   return ESTERR[j.error]||('Price search failed'+(j.detail?': '+j.detail:'.'))}
+// Typical Indian fares per km (one way, per adult, in ₹): train sleeper to AC 3-tier, bus ordinary to AC sleeper, economy flight.
+const INR_PER={'₹':1,'$':85,'€':92,'£':108,'¥':0.57,'฿':2.5,'AED':23};
+function fareByKm(km){const r=INR_PER[S.cur]||1,c=v=>Math.round(v/r/(r>=50?1:10))*(r>=50?1:10),h=v=>Math.round(v*2)/2;
+  return{basis:'distance',at:new Date().toISOString(),petrol:null,
+    train:km>=40?{low:c(0.45*km+50),high:c(1.2*km+100),hours:h(km/55),note:'Sleeper to AC 3-tier, if a train runs on this route'}:null,
+    bus:{low:c(1.3*km),high:c(2.8*km),hours:h(km/50),note:'Ordinary seater to AC sleeper'},
+    flight:km>=350?{low:c(1800+2*km),high:c(3500+4.5*km),hours:h(1+km/700),note:'Economy, if there are airports nearby'}:null}}
 async function runEst(){const e=estState();e.from=e.from.trim();e.to=e.to.trim();if(e.from.length<2||e.to.length<2){e.err=ESTERR.input;return renderEst()}
   EB=1;e.err='';renderEst();
-  const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[];
+  const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[],ferr=[];
   const[r1,r2]=await Promise.allSettled([estCall({...q,kind:'route'}),estCall({...q,kind:'fares'})]);
-  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{if(r.status==='rejected'){errs.push(navigator.onLine===false?'You are offline.':/Failed to send a request/i.test(errMsg(r.reason))?'Price estimates aren\'t set up on the server yet (the trip-estimates function isn\'t deployed), or your internet dropped.':'Price search failed: '+errMsg(r.reason));return}
-    const v=r.value;if(v&&v.error){errs.push(estErr(v));if(k==='route')e.res.route=null;return}e.res[k]=v;if(k==='fares'&&v.petrol)e.fuel=v.petrol});
+  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{const to=k==='fares'?ferr:errs;if(r.status==='rejected'){to.push(navigator.onLine===false?'You are offline.':/Failed to send a request/i.test(errMsg(r.reason))?'Price estimates aren\'t set up on the server yet (the trip-estimates function isn\'t deployed), or your internet dropped.':'Price search failed: '+errMsg(r.reason));if(k==='route')e.res.route=null;return}
+    const v=r.value;if(v&&v.error){to.push(estErr(v));e.res[k]=null;return}e.res[k]=v;if(k==='fares'&&v.petrol)e.fuel=v.petrol});
+  // No AI prices (not set up, no credit, limit): work them out from the road distance instead, at no cost.
+  if(!e.res.fares&&e.res.route&&e.res.route.km)e.res.fares=fareByKm(e.res.route.km);else errs.push(...ferr);
   e.err=[...new Set(errs)].join(' ');EB=null;save();renderEst()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-est]'))openEst()});
 $('estInner').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;

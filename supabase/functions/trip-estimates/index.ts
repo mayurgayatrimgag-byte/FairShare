@@ -3,11 +3,14 @@
 //   { kind: "route", from, to }                      -> driving distance (Google Maps Routes API)
 //   { kind: "fares", from, to, date, cur }            -> rough train / bus / flight prices (Gemini + Google Search)
 // Secrets (Supabase > Edge Functions > Secrets): GOOGLE_MAPS_KEY, GEMINI_API_KEY,
-// optional GEMINI_MODEL (default below) and DAILY_LIMIT (lookups per person per day, default 30).
+// optional GEMINI_MODEL (default below), DAILY_LIMIT (lookups per person per day, default 30) and
+// GEMINI_SEARCH=on to let Gemini search Google live (needs Gemini billing/credit; off = free tier works).
+// If GEMINI_API_KEY is missing or Gemini fails, the app works the prices out from the road distance instead.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.1-flash-lite";
 const LIMIT = +(Deno.env.get("DAILY_LIMIT") || 30);
+const SEARCH = (Deno.env.get("GEMINI_SEARCH") || "").toLowerCase() === "on";
 const ROUTE_DAYS = 30, FARE_HOURS = 12;
 
 const CORS = {
@@ -65,7 +68,7 @@ async function fares(from: string, to: string, date: string, code: string) {
   if (!key) return { error: "setup", what: "GEMINI_API_KEY" };
   const when = date ? `on ${date}` : "in the next few weeks";
   const prompt =
-`Search the web for current typical ONE-WAY prices per adult from "${from}" to "${to}" ${when}, in ${code}.
+`${SEARCH ? "Search the web for current" : "From what you know, estimate current"} typical ONE-WAY prices per adult from "${from}" to "${to}" ${when}, in ${code}.
 Give a realistic low-to-high range for each way of travelling: train (standard sleeper / second class up to AC 3-tier or equivalent),
 bus (normal to AC sleeper or equivalent) and flight (economy). Also the current price of 1 litre of petrol near "${from}" in ${code}.
 If a way of travelling doesn't exist on this route (no airport, no train), set it to null.
@@ -77,7 +80,7 @@ Reply with ONLY this JSON, no other text:
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...(SEARCH ? { tools: [{ google_search: {} }] } : {}), generationConfig: { temperature: 0.2 } }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) return { error: "gemini", detail: clean(j?.error?.message, 200) };
@@ -100,7 +103,7 @@ Reply with ONLY this JSON, no other text:
     .slice(0, 5).map((w: any) => ({ t: clean(w.title, 60), u: String(w.uri) }));
   return {
     train: mode(x.train), bus: mode(x.bus), flight: mode(x.flight, true),
-    petrol: num(x.petrol), cur: code, sources,
+    petrol: num(x.petrol), cur: code, sources, grounded: SEARCH,
     // Google requires apps to show its Search Suggestions next to grounded answers.
     suggest: gm.searchEntryPoint?.renderedContent || "",
     at: new Date().toISOString(),
