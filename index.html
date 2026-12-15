@@ -218,6 +218,18 @@ a.btn{text-decoration:none;text-align:center}
 .tour .tskip{white-space:nowrap;background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tour .btn{min-height:44px}
 @media(max-width:400px){.tour .tdots{display:none}}
+.bellbtn{position:relative}.bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:700 11px Inter;display:grid;place-items:center;padding:0 4px}.bdg.hide{display:none}
+.nrow{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}.nrow:last-child{border-bottom:0}.nrow .mute{font-size:13px}.nrow.new b:first-child::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px;vertical-align:middle}
+.remrow{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rembtns{display:flex;gap:8px;flex-wrap:wrap}.rembtns .btn{min-width:max-content;text-decoration:none}
+.todobar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid var(--lime);background:var(--card);color:var(--ink);font:600 14px Inter;text-align:left;cursor:pointer}.pushask{border-color:var(--lime)}
+@media(max-width:400px){header.top{gap:8px}header.top .logo{display:none}.tripbtn{padding:0 10px;flex:1 1 auto}#cur{padding-inline:8px 4px}}
+
+.estbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;min-height:44px;padding:0 14px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:var(--lt);font:600 15px Inter;cursor:pointer;text-align:left}
+.row2e,.row3e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row3e{grid-template-columns:repeat(3,minmax(0,1fr))}.row3e label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:12px 0 0;cursor:pointer}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--lime);flex:none}
+.est .cat h3 .badge{vertical-align:middle}.estb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.estb .btn{flex:1 1 auto;min-width:max-content;text-decoration:none}
+.warnp{color:#ff8a7a;margin:10px 0 0;font-size:14px}html[data-fs=light] .warnp{color:#b3261e}
+.est a:not(.btn),.estsrc a{color:var(--lt)}.tot td+td,.tot th+th{padding-left:12px}.stays{border-top:1px solid var(--line);margin-top:10px}.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow>div{display:flex;flex-direction:column;min-width:0}.srow .btn{flex:none;min-width:max-content}.gsug{width:100%;height:64px;border:0;margin-top:10px;border-radius:12px;background:#fff}
 </style>
 <script>try{var t=(JSON.parse(localStorage.getItem("fairshare-v1"))||{}).theme||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.fs=t}catch(e){document.documentElement.dataset.fs="dark"}</script>
 </head>
@@ -226,6 +238,7 @@ a.btn{text-decoration:none;text-align:center}
   <header class="top">
     <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="var(--lime)"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="var(--lime-ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
     <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
+    <button class="themebtn bellbtn" id="bellBtn" aria-label="Reminders" title="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><span class="bdg hide" id="bellN"></span></button>
     <button class="themebtn helpbtn" id="helpBtn" aria-label="How Fair Share works (tutorial)" title="Tutorial">?</button>
     <button class="themebtn" id="themeBtn" aria-label="Theme"></button>
     <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
@@ -244,6 +257,7 @@ a.btn{text-decoration:none;text-align:center}
 
   <main>
     <section id="v-plan">
+      <div id="todoBar"></div>
       <h2>Trip plan</h2>
       <div class="card">
         <label for="fName">Trip name</label><input id="fName">
@@ -350,6 +364,8 @@ a.btn{text-decoration:none;text-align:center}
 <div class="over" id="lookSheet" role="dialog" aria-modal="true" aria-labelledby="lkH"><div class="inner" id="lookInner"></div></div>
 <div class="over" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="trH"><div class="inner" id="tripInner"></div></div>
 
+<div class="over" id="estSheet" role="dialog" aria-modal="true" aria-labelledby="esH"><div class="inner" id="estInner"></div></div>
+<div class="over" id="bellSheet" role="dialog" aria-modal="true" aria-labelledby="bnH"><div class="inner" id="bellInner"></div></div>
 <div class="over" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumH"><div class="inner" id="sumInner"></div></div>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-labelledby="wH"></div>
 <div id="tour" class="tour hide" role="dialog" aria-modal="true" aria-labelledby="tuH"><div class="tshade"></div><div class="tspot"></div><div class="tcard" id="tuCard"></div></div>
@@ -586,8 +602,8 @@ function renderPlan(){
   $('fName').value=S.name;$('fNights').value=S.nights;$('fFrom').value=S.from;$('fTo').value=S.to;
   $('fDays').textContent=S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)}: ${S.nights} night${S.nights==1?'':'s'}, ${S.nights+1} days. Nights update from your dates.`:'Pick dates and the nights fill in by themselves.';
   $('cats').innerHTML=S.cats.map((c,i)=>i===editing?editCard(c,i):`<div class="card"><div class="cat"><h3>${esc(c.n)}</h3><span><span class="num">${money(c.o[c.s][1]*mult(c))}</span> <button class="edit" data-edit="${i}" aria-label="Edit ${esc(c.n)}">Edit</button></span></div>
-  <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div></div>`).join('')
-  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard()+saveCard();
+  <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div>${i===S.cats.findIndex(isTravelCat)?`<button class="estbtn" data-est><span aria-hidden="true">✦</span> Estimate fuel, train, bus, flight</button>`:i===S.cats.findIndex(isStayCat)?`<button class="estbtn" data-est="stay"><span aria-hidden="true">✦</span> Estimate hostel and hotel prices</button>`:''}</div>`).join('')
+  +(S.cats.some(isTravelCat)?'':`<button class="btn ghost addcat" data-est style="margin-bottom:10px"><span aria-hidden="true">✦</span> Estimate travel prices</button>`)+`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard()+saveCard();
   if(focusNew){const f=focusNew;focusNew=null;const el=document.querySelector(f);if(el){el.focus();el.select&&el.select()}}
 }
 function totalCard(){const n=act().length,pp=costOf(cur());
@@ -602,6 +618,119 @@ function editCard(c,i){
   ${S.cats.length>1?`<button class="x" style="width:100%;font-size:14px;text-decoration:underline" data-delcat="${i}">Remove this whole cost</button>`:''}</div>`;
 }
 function tidy(){S.cats.forEach(c=>{if(!c.n.trim())c.n='Other cost';c.o.forEach((o,k)=>{if(!String(o[0]).trim())o[0]='Option '+(k+1);if(!(o[1]>=0))o[1]=0})})}
+/* ---------- travel price estimates ---------- */
+const isStayCat=c=>/stay|hotel|hostel|accommodation|room|villa|homestay/i.test(c.n);
+// Typical Indian stay prices in ₹ per night (hostel per bed, rooms per room), adjusted by place and season. No server needed.
+const STAY_T=[['dorm','Hostel dorm bed',450,900,true],['budget','Budget hotel or guesthouse',1200,2500],['mid','Mid-range hotel',3000,6000],['villa','Homestay or villa',2500,6000],['luxe','Resort or 5-star',7000,15000]];
+const STAY_CITY=[[/goa|panjim|calangute|anjuna|baga|palolem/,1.3],[/mumbai|bombay/,1.5],[/delhi|gurgaon|gurugram|noida/,1.2],[/bengaluru|bangalore/,1.25],[/hyderabad|chennai|pune|kolkata/,1.1],[/andaman|port blair|havelock|lakshadweep/,1.5],[/leh|ladakh|coorg|kodagu|udaipur|munnar|alleppey|alappuzha|kovalam/,1.15],
+  [/manali|shimla|ooty|kodaikanal|mussoorie|nainital|darjeeling|gangtok|mahabaleshwar|lonavala|pondicherry|puducherry/,1],[/jaipur|jodhpur|jaisalmer|agra|mysore|mysuru|wayanad|varkala/,0.95],[/rishikesh|varanasi|kasol|mcleod|dharamshala|gokarna|hampi|pushkar|bir|spiti|tosh/,0.8]];
+function stayMult(){const to=((S.est&&S.est.to)||'').toLowerCase(),city=(STAY_CITY.find(([r])=>r.test(to))||[0,1])[1];
+  const d=S.from?new Date(S.from+'T00:00'):null;let sea=1,why='';
+  if(d){const m=d.getMonth()+1,dd=d.getDate(),hill=/manali|shimla|ooty|kodai|mussoorie|nainital|darjeeling|gangtok|leh|ladakh|kasol|spiti|munnar|coorg|mahabaleshwar/.test(to);
+    if((m===12&&dd>=20)||(m===1&&dd<=3)){sea=/goa|calangute|anjuna|baga|palolem/.test(to)?2.2:1.8;why='New Year peak dates'}
+    else if(hill&&(m===5||m===6)){sea=1.4;why='summer season in the hills'}
+    else if(m===10||m===11||m===12||(m>=4&&m<=6)){sea=1.15;why='holiday season'}}
+  return{f:city*sea,why}}
+function stayEst(){const M=stayMult(),r=INR_PER[S.cur]||1,c=v=>Math.round(v/r/(r>=50?1:10))*(r>=50?1:10),e=estState(),ppr=Math.max(1,+e.ppr||2);
+  return{why:M.why,rows:STAY_T.map(([k,n,lo,hi,bed])=>{const d=bed?1:ppr;return{k,n,bed,low:c(lo*M.f/d),high:c(hi*M.f/d)}})}}
+const isTravelCat=c=>/getting there|travel|transport|flight|train|bus|journey/i.test(c.n);
+const FUEL0={'₹':105,'$':1,'€':1.7,'£':1.4,'¥':175,'฿':38,'AED':2.8};
+let EB=null;// busy flag
+function estState(){const e=S.est=S.est||{};e.from=e.from||'';e.to=e.to||S.name||'';if(e.ret==null)e.ret=true;if(e.kmpl==null)e.kmpl=15;if(e.ppr==null)e.ppr=2;if(e.ppl==null)e.ppl=Math.max(1,Math.min(5,act().length||4));e.res=e.res||{};return e}
+function openEst(stay){estState();renderEst();$('estSheet').classList.add('on');$('estSheet').scrollTop=0;if(stay){const t=$('estStay');if(t)$('estSheet').scrollTop=t.offsetTop-12}}
+function estBook(kind,e,r){const f=encodeURIComponent(e.from),t=encodeURIComponent(e.to),inr=S.cur==='₹';
+  if(kind==='car')return[['Maps ↗',`https://www.google.com/maps/dir/?api=1&origin=${f}&destination=${t}&travelmode=driving`]];
+  if(kind==='train')return inr?[['IRCTC ↗','https://www.irctc.co.in/nget/train-search']]:[['Find trains ↗',`https://www.google.com/search?q=${encodeURIComponent('train tickets '+e.from+' to '+e.to)}`]];
+  if(kind==='bus')return inr?[['redBus ↗',`https://www.redbus.in/bus-tickets/${e.from.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')}-to-${e.to.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')}`]]:[['Find buses ↗',`https://www.google.com/search?q=${encodeURIComponent('bus tickets '+e.from+' to '+e.to)}`]];
+  if(kind==='flight'){const d=S.from?S.from.split('-').reverse().join('/'):'';
+    const mmt=inr&&r&&r.from_iata&&r.to_iata&&d?`https://www.makemytrip.com/flight/search?itinerary=${r.from_iata}-${r.to_iata}-${d}&tripType=O&paxType=A-1_C-0_I-0&intl=false&cabinClass=E`:'https://www.makemytrip.com/flights/';
+    const gf=`https://www.google.com/travel/flights?q=${encodeURIComponent('Flights from '+e.from+' to '+e.to+(S.from?' on '+S.from:''))}`;
+    return inr?[['MakeMyTrip ↗',mmt],['Google Flights ↗',gf]]:[['Google Flights ↗',gf]]}
+  return[]}
+function carEach(e){const r=e.res.route;if(!r||!r.km)return null;const fuel=+e.fuel||0,kmpl=+e.kmpl||0,ppl=Math.max(1,+e.ppl||1);if(!fuel||!kmpl)return null;return r.km*(e.ret?2:1)/kmpl*fuel/ppl}
+const hrs=h=>h?(h<1?Math.round(h*60)+' min':(Math.round(h*10)/10)+' h'):'';
+function estCard(kind,title,body,each,links,addName){
+  return `<div class="card est"><div class="cat"><h3>${title}</h3><span class="num" id="eEach-${kind}">${each!=null?money(each):''}</span></div>${body}
+  <div class="ebtns estb">${each!=null||kind==='car'?`<button class="btn small" id="eAdd-${kind}"${each==null?' disabled':''} data-eadd="${kind}" data-ename="${esc(addName)}" data-eval="${Math.round(each||0)}">Add as option</button>`:''}${links.map(([l,u])=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}
+function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'one way',mul=e.ret?2:1,can=online();
+  if(e.fuel==null)e.fuel=(fr&&fr.petrol)||FUEL0[S.cur]||'';
+  let h=`<div class="shead"><h2 id="esH">Price estimates</h2><button class="x" data-eclose aria-label="Close">×</button></div>
+  <div class="card"><div class="row2e"><div><label for="eFrom">From</label><input id="eFrom" data-ef="from" value="${esc(e.from)}" placeholder="e.g. Pune" autocomplete="off"></div>
+  <div><label for="eTo">To</label><input id="eTo" data-ef="to" value="${esc(e.to)}" placeholder="e.g. Goa" autocomplete="off"></div></div>
+  <label class="chk"><input type="checkbox" data-ef="ret"${e.ret?' checked':''}> Return journey (price both ways)</label>
+  <p class="mute" style="margin:6px 0 10px">${S.from?`For ${esc(fmtD(S.from))}. `:'Add trip dates on the Plan tab for better prices. '}Prices are per person.</p>
+  ${can?`<button class="btn" id="eGo"${EB?' disabled':''}>${EB?'Searching…':(R.route||fr?'Search again':'Get estimates')}</button>`:`<p class="mute">Price estimates work in the Fair Share app and web app, not in this preview.</p>`}
+  ${e.err?`<p class="warnp">${esc(e.err)}</p>`:''}</div>`;
+  if(R.route){const r=R.route,each=carEach(e);
+    h+=estCard('car','By car (fuel)',`<p class="mute" style="margin:4px 0">${r.km.toLocaleString()} km${r.mins?' · about '+hrs(r.mins/60):''} each way, from Google Maps.</p>
+    <div class="row3e"><div><label for="eKm">Mileage km/l</label><input id="eKm" type="number" inputmode="decimal" min="1" data-ef="kmpl" value="${esc(e.kmpl)}"></div>
+    <div><label for="eFu">Fuel ${esc(S.cur)}/litre</label><input id="eFu" type="number" inputmode="decimal" min="0" data-ef="fuel" value="${esc(e.fuel)}"></div>
+    <div><label for="ePp">People in car</label><input id="ePp" type="number" inputmode="numeric" min="1" data-ef="ppl" value="${esc(e.ppl)}"></div></div>
+    <p class="mute" style="margin:8px 0 0" id="eCarNote">Fuel only, ${way}, split between ${Math.max(1,+e.ppl||1)} ${Math.max(1,+e.ppl||1)===1?'person':'people'}. Tolls and parking not included.</p>`,each,estBook('car',e),'Car fuel')}
+  if(fr){[['train','Train'],['bus','Bus'],['flight','Flight']].forEach(([k,l])=>{const m=fr[k];
+    if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">${fr.basis==='distance'&&k==='flight'?'Too short a trip for flying.':'No '+l.toLowerCase()+' on this route, or no prices found.'}</p></div>`;return}
+    const each=(m.low+m.high)/2*mul;
+    h+=estCard(k,l+` <span class="badge">approx</span>`,`<p style="margin:4px 0"><b class="num">${money(m.low*mul)} to ${money(m.high*mul)}</b> <span class="mute">${e.ret?'return, both ways':'one way'}</span></p>
+    <p class="mute" style="margin:0">${m.hours?'About '+hrs(m.hours)+' each way. ':''}${esc(m.note||'')}</p>`,each,estBook(k,e,m),l)});
+    h+=`<div class="card"><p class="mute" style="margin:0">${fr.basis==='distance'?'Train, bus and flight prices are worked out from the road distance using typical fares per km. '+(fr.why?'Raised for '+esc(fr.why)+'. ':'')+'They\'re a rough guide, so check the real price before you book.':`Train, bus and flight prices come from ${fr.grounded===false?'AI, without a live web search,':'a web search by AI'}${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They\'re a rough guide and can be wrong, so check the real price before you book.`} "Add as option" uses the middle of the range.</p>
+    ${fr.sources&&fr.sources.length?`<p class="mute estsrc" style="margin:8px 0 0">Sources: ${fr.sources.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||'link')}</a>`).join(' · ')}</p>`:''}
+    ${fr.suggest?`<iframe class="gsug" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">'+fr.suggest)}"></iframe>`:''}</div>`}
+  const st=stayEst(),dest=(e.to||'').trim(),q=encodeURIComponent(dest);
+  const stLinks=[['Booking.com',`https://www.booking.com/searchresults.html?ss=${q}${S.from&&S.to?`&checkin=${S.from}&checkout=${S.to}`:''}&group_adults=2`],['Hostelworld',`https://www.hostelworld.com/search?search_keywords=${q}`],['Airbnb',`https://www.airbnb.co.in/s/${q}/homes${S.from&&S.to?`?checkin=${S.from}&checkout=${S.to}`:''}`],['Google Hotels',`https://www.google.com/travel/search?q=${encodeURIComponent('hotels in '+dest)}`]];
+  h+=`<h2 id="estStay">Where you'll stay</h2><div class="card est">${dest?`<p class="mute" style="margin:0 0 8px">Rough prices in ${esc(dest)}, per person per night. ${esc(S.nights)} night${S.nights==1?'':'s'} on this trip.</p>
+  <div class="row2e"><div><label for="ePr">People per room</label><input id="ePr" type="number" inputmode="numeric" min="1" data-ef="ppr" value="${esc(e.ppr)}"></div><div></div></div>
+  <div class="stays">${st.rows.map(x=>`<div class="srow"><div><b>${esc(x.n)}</b><span class="mute num" id="eSt-${x.k}">${money(x.low)} to ${money(x.high)}${x.bed?' a bed':''}</span></div><button class="btn small ghost" data-sadd="${x.k}">Add</button></div>`).join('')}</div>
+  <p class="mute" style="margin:10px 0 0">Worked out from typical Indian prices${st.why?', raised for '+esc(st.why):''}. Rooms are split between the people sharing. Check the real price before you book. "Add" puts the middle of the range in Stay.</p>
+  <div class="ebtns estb">${stLinks.map(([l,u])=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>`
+  :'<p class="mute" style="margin:0">Type where you\'re going in "To" above to see hostel and hotel prices.</p>'}</div>`;
+  $('estInner').innerHTML=h}
+const ESTERR={auth:'Could not sign in. Check your internet and try again.',input:'Type where you start from and where you are going.',limit:'You have used today\'s free searches. Try again tomorrow.',noroute:'Google Maps found no driving route between these places.',parse:'The price search gave an unclear answer. Try again, or make the place names more specific.'};
+async function estCall(body){await sbInit();const{data,error}=await sb.functions.invoke('trip-estimates',{body});
+  if(error){let j=null;try{j=await error.context.json()}catch(x){}if(j&&j.error)return j;throw error}return data}
+function estErr(j){if(!j||!j.error)return'';if(j.error==='setup')return'Price estimates aren\'t switched on yet (setup missing: '+(j.what||'API keys')+').';
+  return ESTERR[j.error]||('Price search failed'+(j.detail?': '+j.detail:'.'))}
+// Typical Indian fares per km (one way, per adult, in ₹): train sleeper to AC 3-tier, bus ordinary to AC sleeper, economy flight.
+const INR_PER={'₹':1,'$':85,'€':92,'£':108,'¥':0.57,'฿':2.5,'AED':23};
+function fareMult(){const d=S.from?new Date(S.from+'T00:00'):null;if(!d)return{f:1,b:1,why:''};
+  const days=Math.round((d-new Date(today()+'T00:00'))/864e5),m=d.getMonth()+1,dd=d.getDate();
+  const peak=(m===12&&dd>=20)||(m===1&&dd<=3),busy=peak||(m===10||m===11)||(m>=4&&m<=6)||(m===12);
+  const soon=days<7?1.6:days<21?1.4:days<45?1.15:1;const why=[peak?'New Year peak dates':busy?'holiday season':'',days<21?'booking less than 3 weeks ahead':''].filter(Boolean).join(' and ');
+  return{f:(peak?2:busy?1.2:1)*soon,b:peak?1.5:busy?1.15:1,why}}
+function fareByKm(km){const r=INR_PER[S.cur]||1,c=v=>Math.round(v/r/(r>=50?1:10))*(r>=50?1:10),h=v=>Math.round(v*2)/2,M=fareMult();
+  const fl=(1800+2*km)*M.f*(M.f>1?1.2:1),fh=(3500+4.5*km)*M.f;
+  return{basis:'distance',why:M.why,at:new Date().toISOString(),petrol:null,
+    train:km>=40?{low:c(0.45*km+50),high:c(1.2*km+100),hours:h(km/55),note:'Sleeper to AC 3-tier, if a train runs on this route'}:null,
+    bus:{low:c(1.3*km),high:c(2.8*km*M.b),hours:h(km/50),note:'Ordinary seater to AC sleeper'},
+    flight:km>=350?{low:c(Math.min(fl,fh*0.85)),high:c(fh),hours:h(1+km/700),note:'Economy, if there are airports nearby'}:null}}
+async function runEst(){const e=estState();e.from=e.from.trim();e.to=e.to.trim();if(e.from.length<2||e.to.length<2){e.err=ESTERR.input;return renderEst()}
+  EB=1;e.err='';renderEst();
+  const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[],ferr=[];
+  const[r1,r2]=await Promise.allSettled([estCall({...q,kind:'route'}),estCall({...q,kind:'fares'})]);
+  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{const to=k==='fares'?ferr:errs;if(r.status==='rejected'){to.push(navigator.onLine===false?'You are offline.':/Failed to send a request/i.test(errMsg(r.reason))?'Price estimates aren\'t set up on the server yet (the trip-estimates function isn\'t deployed), or your internet dropped.':'Price search failed: '+errMsg(r.reason));if(k==='route')e.res.route=null;return}
+    const v=r.value;if(v&&v.error){to.push(estErr(v));e.res[k]=null;return}e.res[k]=v;if(k==='fares'&&v.petrol)e.fuel=v.petrol});
+  // No AI prices (not set up, no credit, limit): work them out from the road distance instead, at no cost.
+  if(!e.res.fares&&e.res.route&&e.res.route.km)e.res.fares=fareByKm(e.res.route.km);else errs.push(...ferr);
+  e.err=[...new Set(errs)].join(' ');EB=null;save();renderEst()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-est]');if(b)openEst(b.dataset.est==='stay')});
+$('estInner').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.eclose!=null){$('estSheet').classList.remove('on');return render()}
+  if(b.id==='eGo')return runEst();
+  if(d.sadd){const x=stayEst().rows.find(r=>r.k===d.sadd);if(!x)return;let c=S.cats.find(isStayCat);if(!c){c={n:'Stay',u:'night',o:[],s:0};const ti=S.cats.findIndex(isTravelCat);S.cats.splice(ti+1,0,c)}
+    const pn=Math.round((x.low+x.high)/2),v=c.u==='night'?pn:Math.round(pn*S.nights/mult(c)),name=x.n.replace(' (per room)','')+' (est.)',k=c.o.findIndex(o=>o[0]===name);
+    if(k>=0)c.o[k][1]=v;else{if(c.o.length===1&&!c.o[0][1]&&/^Option \d+$/.test(c.o[0][0]))c.o=[];c.o.push([name,v])}
+    toast(`Added ${name} to ${c.n}: ${money(pn)} a night each`);save();if(ON())schedulePush();return}
+  if(d.eadd){let c=S.cats.find(isTravelCat);if(!c){c={n:'Getting there',u:'trip',o:[],s:0};S.cats.unshift(c)}
+    const v=c.u==='trip'?+d.eval:Math.round(+d.eval/mult(c)),name=d.ename+' (est.)',k=c.o.findIndex(o=>o[0]===name);
+    if(k>=0)c.o[k][1]=v;else{if(c.o.length===1&&!c.o[0][1]&&/^Option \d+$/.test(c.o[0][0]))c.o=[];c.o.push([name,v])}
+    toast(`Added ${name} to ${c.n}: ${money(+d.eval)} each`);save();if(ON())schedulePush()}});
+$('estInner').addEventListener('change',e=>{if(e.target.dataset.ef==='to'){const y=$('estSheet').scrollTop;renderEst();$('estSheet').scrollTop=y}});
+$('estInner').addEventListener('input',e=>{const t=e.target,k=t.dataset.ef;if(!k)return;const s=estState();
+  if(k==='ret')s.ret=t.checked;else if(k==='from'||k==='to')s[k]=t.value;else s[k]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);
+  save();if(k==='from'||k==='to')return;if(k==='ppr'){stayEst().rows.forEach(x=>{const el=$('eSt-'+x.k);if(el)el.textContent=`${money(x.low)} to ${money(x.high)}${x.bed?' a bed':''}`});return}if(k==='ret'){const y=$('estSheet').scrollTop;renderEst();$('estSheet').scrollTop=y;return}
+  // Car numbers: update in place so typing isn't interrupted.
+  const each=carEach(s),n=Math.max(1,+s.ppl||1),el=$('eEach-car'),ab=$('eAdd-car'),nt=$('eCarNote');
+  if(el)el.textContent=each!=null?money(each):'';if(ab){ab.disabled=each==null;ab.dataset.eval=Math.round(each||0)}
+  if(nt)nt.textContent=`Fuel only, ${s.ret?'return':'one way'}, split between ${n} ${n===1?'person':'people'}. Tolls and parking not included.`});
 /* ---------- group ---------- */
 function inviteText(){const ph=D.invPhone||'both',L=inviteLink(),C=S.remote&&S.remote.code;
   let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
@@ -687,7 +816,7 @@ function renderCheck(){
     $('cHead').textContent='Waiting on the group';
     h=`<div class="card"><p>${k.length} of ${n} have locked in a budget.</p><div class="meter"><i style="width:${pct}%"></i></div>
     <p class="mute">The answer appears once everyone going has answered, so no one can work out a number from who answered last. People who can't go aren't counted.</p></div>
-    ${ON()?(v.t==='Checking…'?'<p class="mute">Checking with the group…</p>':'<p class="mute">Each friend enters their budget privately on their own phone.</p>'):'<button class="btn" data-go="group">Pass the phone round</button>'}`;
+    ${ON()?(v.t==='Checking…'?'<p class="mute">Checking with the group…</p>':'<p class="mute">Each friend enters their budget privately on their own phone.</p>'+(k.length<n?'<button class="btn ghost" data-bell>Remind the others</button>':'')):'<button class="btn" data-go="group">Pass the phone round</button>'}`;
   }else if(v.s==='ok'){
     if(isPooled(price)){$('cHead').textContent='Everyone can go, with pooling';
       $('cBody').innerHTML=`<div class="card"><p>At <b>${money(price)}</b> each, friends are covering each other. The top-ups are on the Spent tab as money to pay back.</p></div><button class="btn" data-go="spent">See who owes what</button>`;return}
@@ -751,6 +880,7 @@ function settleCard(st){
     let pay='';
     if(on){pay=to.upi?`<div class="upiapps">${UPI_APPS.map(ap=>`<a class="btn small ghost" href="${esc(upiHref(ap,to,a))}" data-upigo>${ap[1]}</a>`).join('')}</div><p class="mute" style="margin:4px 0 0">Pays ${esc(to.upi)} · <button class="linkbtn" data-copy="${esc(to.upi)}">Copy UPI ID</button>. Come back and tap Mark paid when it's done.</p>`
       :`<p class="mute" style="margin:4px 0 0">${esc(to.n)} hasn't added a UPI ID yet.${ON()?` Ask them to add it here on the Spent tab.`:''}</p>`}
+    if(ON()&&t===me)pay+=`<button class="linkbtn" style="margin-top:6px" data-bell>Remind ${esc(pname(f))}</button>`;
     return `<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button>${pay?`<div style="grid-column:1/-1">${pay}</div>`:''}</div>`}).join('');
   return `<div class="card">${tog}${mine}${st.length?rows:'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.${on?' Payments happen in your UPI app. Fair Share never sees your bank details.':''}</p></div>`}
 function upiField(p,label){const can=ON()?p.id===me:true;
@@ -929,7 +1059,7 @@ const VIEWS=['plan','days','group','vote','check','spent'];
 function show(v){view=v;poolStage=0;pieSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
-  ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
+  ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();try{renderTodoBar()}catch(e){}save();if(ON()&&!fromPull)schedulePush()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
@@ -1167,6 +1297,90 @@ $('welcome').addEventListener('click',e=>{const m=e.target.closest('[data-wmode]
 function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();if(ONLINE_OK){setTimeout(openWelcome,50);return}setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
 try{const sp=S&&daysToTrip()>0&&savePlan();if(sp&&sp.due&&D.svNudged!==today()){D.svNudged=today();setTimeout(()=>toast(`Saving day: put aside ${money(sp.monthly)} for ${S.name||'your trip'}`),1500)}}catch(e){}
 hashJoin();if(!joinPrefill&&ONLINE_OK&&D.sample&&!D.welcomed)setTimeout(openWelcome,50);addEventListener('hashchange',hashJoin);
+/* ---------- reminders + notifications ---------- */
+var inbox=[],inboxOk=null,inboxSeen=new Set(),inboxFirst=true,remList=[];
+function BRIDGE(){return !!(window.FSAndroid&&typeof FSAndroid.setInbox==='function')}
+const KIND_TAB={budget:'check',status:'group',vote:'vote',pay:'spent',upi:'spent',pool:'check',deposit:'group',other:'group',note:'group',nudge:'plan'};
+const ago=ts=>{const s=(Date.now()-ts)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const names=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function todos(){const t=S,out={mine:[],others:[]};if(!t)return out;const on=ON(),meP=on?t.people.find(p=>p.id===me):null,going=act();
+  if(meP&&meP.st!=='out'){
+    if(meP.b==null)out.mine.push({k:'budget',t:'Add your budget',s:'Private. The group only learns if the plan fits everyone.',go:'budget'});
+    if(!meP.st)out.mine.push({k:'status',t:'Say if you’re In, Maybe or Can’t',go:'group'});
+    t.polls.forEach(pl=>{if(!pl.opts.some(o=>o.v[me]))out.mine.push({k:'vote',t:`Vote: ${pl.q}`,go:'vote'})});
+    if(going.some(p=>p.consent)&&!meP.consent)out.mine.push({k:'pool',t:'Friends want to pool the budget',s:'Say if you agree on the Afford it? tab.',go:'check'})}
+  let st=[];try{st=settlements(balances())}catch(e){}
+  if(meP)st.filter(s=>s[0]===me).forEach(([f,to,a])=>out.mine.push({k:'pay',t:`Pay ${pname(to)} ${money2(a)}`,go:'spent'}));
+  const oth=p=>!on||p.id!==me;
+  const nb=going.filter(p=>p.b==null&&oth(p));if(nb.length)out.others.push({k:'budget',ids:nb.map(p=>p.id),t:`No budget yet: ${names(nb.map(p=>p.n))}`});
+  const na=t.people.filter(p=>!p.st&&oth(p));if(na.length)out.others.push({k:'status',ids:na.map(p=>p.id),t:`Haven’t said In, Maybe or Can’t: ${names(na.map(p=>p.n))}`});
+  t.polls.forEach(pl=>{const nv=going.filter(p=>oth(p)&&!pl.opts.some(o=>o.v[p.id]));if(nv.length&&nv.length<going.length)out.others.push({k:'vote',poll:pl.q,ids:nv.map(p=>p.id),t:`Not voted on “${pl.q}”: ${names(nv.map(p=>p.n))}`})});
+  st.filter(s=>on?s[1]===me:true).forEach(([f,to,a])=>out.others.push({k:'pay',ids:[f],to,amt:a,t:on?`${pname(f)} owes you ${money2(a)}`:`${pname(f)} owes ${pname(to)} ${money2(a)}`}));
+  return out}
+function remText(r,forWa){const trip=S.name||'our trip',who=forWa?names(r.ids.map(pname))+', ':'';
+  if(r.k==='budget')return `${who}please add your budget for ${trip} in Fair Share. It stays private: nobody sees your number, the app only tells us if the plan fits everyone.`;
+  if(r.k==='status')return `${who}are you In, Maybe or Can’t for ${trip}? Tap your answer in Fair Share.`;
+  if(r.k==='vote')return `${who}please vote on “${r.poll}” for ${trip} in Fair Share.`;
+  if(r.k==='pay'){const to=S.people.find(p=>p.id===r.to);return `${who}${ON()?'you owe me':'please pay '+pname(r.to)} ${money2(r.amt)} for ${trip}. Settle up on the Spent tab${to&&to.upi?` (UPI: ${to.upi})`:''}, then tap Mark paid.`}
+  return `${who}a reminder about ${trip} in Fair Share.`}
+function remRow(r,i){const wa='https://wa.me/?text='+encodeURIComponent(remText(r,true));
+  return `<div class="remrow"><span>${esc(r.t)}</span><span class="rembtns">${ON()?`<button class="btn small" data-remind="${i}">Remind</button>`:''}<a class="btn small ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></span></div>`}
+async function sendRemind(r,btn){if(!ON())return;if(btn){btn.disabled=true;btn.textContent='Sending…'}
+  try{await sbInit();const q=await sb.rpc('send_nudge',{t:S.remote.id,to_users:r.ids,kind:r.k,body:remText(r,false).replace(/^./,c=>c.toUpperCase())});if(q.error)throw q.error;
+    const n=q.data||0,who=names(r.ids.map(pname));toast(n?`Reminder sent to ${n===r.ids.length?who:n+' of them'}`:`You already reminded ${who} in the last 6 hours`);
+    if(btn){btn.textContent=n?'Sent':'Sent earlier'}}
+  catch(e){if(btn){btn.disabled=false;btn.textContent='Remind'}toast(/send_nudge/.test(String(e&&e.message))?'Reminders aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}}
+function pushCard(){if(!IN_APP)return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">${IS_ANDROID?'Install the Fair Share app to get reminders as notifications, even when the app is closed.':'Reminders from friends show here, on the bell, whenever you open Fair Share. Friends can also remind you on WhatsApp.'}</p>${IS_ANDROID?`<a class="btn small ghost" style="margin-top:8px" href="${esc(APK_URL)}">Get the Android app</a>`:''}</div>`;
+  if(!BRIDGE())return `<div class="card"><p class="mute" style="margin:0">Update the Fair Share app to get reminders as phone notifications.</p></div>`;
+  if(!D.trips.some(t=>t.remote))return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">Work for online trips. Share a trip from the Group tab, or join a friend’s trip.</p></div>`;
+  let st='off';try{st=FSAndroid.notifState()}catch(e){}
+  const on=D.pushOn&&st==='on';
+  return `<div class="card"><div class="upitog" style="border:0;padding:0"><span><b>Phone notifications</b><span class="mute">${on?'On. Fair Share checks about every 30 minutes for reminders, announcements and new expenses.':D.pushOn&&st==='blocked'?'Notifications are blocked for Fair Share in your phone settings.':'Get reminders even when the app is closed.'}</span></span><button class="sw" role="switch" aria-checked="${on}" data-pushsw aria-label="Phone notifications"><i></i></button></div>
+   ${D.pushOn&&st==='blocked'?'<button class="btn small ghost" style="margin-top:10px" data-pushset>Open notification settings</button>':''}</div>`}
+async function setPush(want){if(!BRIDGE())return;
+  if(!want){D.pushOn=false;save();try{FSAndroid.setInbox('','','')}catch(e){}return renderBell()}
+  try{await sbInit();const r=await sb.rpc('inbox_key');if(r.error)throw r.error;D.pushOn=true;D.pushAsk=1;save();FSAndroid.setInbox(r.data,SB_URL,SB_KEY);FSAndroid.askPermission()}
+  catch(e){toast(/inbox_key/.test(String(e&&e.message))?'Notifications aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}renderBell();renderTodoBar()}
+window.fsNotifResult=s=>{if(s!=='on'&&D.pushOn)toast('Notifications are off for Fair Share. Turn them on in phone settings.');renderBell()};
+function renderBell(){const box=$('bellInner');if(!box)return;const td=todos();remList=td.others;
+  const ns=inbox.slice(0,30).map(n=>`<button class="nrow${n.seen_at?'':' new'}" data-nopen="${esc(n.trip_id)}|${esc(n.kind)}"><span><b>${esc(n.from_name)}</b> <span class="mute">· ${esc(n.trip_name||'Trip')} · ${ago(Date.parse(n.created_at))}</span></span><span>${esc(n.body)}</span></button>`).join('');
+  box.innerHTML=`<div class="shead"><h2 id="bnH">Reminders${S.name?`<span class="mute" style="display:block;font-size:14px;font-weight:500">${esc(S.name)}</span>`:''}</h2><button class="x" data-bclose aria-label="Close">×</button></div>
+   ${ON()?`<h2>Your to-dos</h2><div class="card">${td.mine.length?td.mine.map(m=>`<button class="nrow todo" data-todo="${m.go}"><b>${esc(m.t)}</b>${m.s?`<span class="mute">${esc(m.s)}</span>`:''}</button>`).join(''):'<p class="mute" style="margin:0">Nothing for you to do right now.</p>'}</div>`:''}
+   <h2>Waiting on friends</h2><div class="card">${td.others.length?td.others.map(remRow).join(''):'<p class="mute" style="margin:0">Nobody. Everyone is up to date.</p>'}
+   <p class="mute" style="margin:8px 0 0">${ON()?'Remind sends a nudge to their Fair Share app (once every 6 hours at most). WhatsApp opens a ready-made message.':'This trip isn’t online, so reminders go by WhatsApp. Share it from the Group tab to send reminders in the app.'}</p></div>
+   ${ns?`<h2>From friends</h2><div class="card">${ns}</div>`:''}
+   <h2>Notifications</h2>${pushCard()}`}
+function openBell(){renderBell();$('bellSheet').classList.add('on');$('bellSheet').scrollTop=0;loadInbox(true)}
+function renderTodoBar(){const el=$('todoBar');if(!el)return;const td=todos(),mine=td.mine.length,oth=td.others.length,unseen=inbox.filter(n=>!n.seen_at).length;
+  const cnt=mine+unseen;$('bellN').textContent=cnt>9?'9+':cnt;$('bellN').classList.toggle('hide',!cnt);$('bellBtn').setAttribute('aria-label',`Reminders${cnt?`, ${cnt} new`:''}`);
+  const ask=IN_APP&&BRIDGE()&&ON()&&!D.pushOn&&!D.pushAsk;
+  el.innerHTML=(ask?`<div class="card pushask"><p style="margin:0"><b>Get reminders on this phone?</b></p><p class="mute" style="margin:4px 0 8px">When a friend nudges you, the admin posts an announcement or someone adds an expense with you in it.</p><div class="ebtns" style="margin:0"><button class="btn small ghost" data-pushno>Not now</button><button class="btn small" data-pushyes>Turn on</button></div></div>`:'')
+   +(mine||oth||unseen?`<button class="todobar" data-bell><span>${[unseen?`${unseen} new reminder${unseen>1?'s':''}`:'',mine?`${mine} thing${mine>1?'s':''} for you`:'',oth?`${oth} waiting on friends`:''].filter(Boolean).join(' · ')}</span><span aria-hidden="true">›</span></button>`:'')}
+async function loadInbox(markSeen){if(!online()||!D.trips.some(t=>t.remote))return;
+  try{await sbInit();const r=await sb.rpc('my_nudges');if(r.error)throw r.error;inboxOk=true;
+    const fresh=(r.data||[]).filter(n=>!n.seen_at&&!inboxSeen.has(n.id));(r.data||[]).forEach(n=>inboxSeen.add(n.id));
+    if(!inboxFirst&&fresh.length&&!$('bellSheet').classList.contains('on'))toast(`${fresh[0].from_name}: ${fresh[0].body}`);inboxFirst=false;
+    inbox=r.data||[];if(markSeen&&inbox.some(n=>!n.seen_at)){await sb.rpc('mark_nudges_seen');setTimeout(()=>{inbox.forEach(n=>n.seen_at=n.seen_at||new Date().toISOString());renderTodoBar()},4000)}}
+  catch(e){inboxOk=false}
+  renderTodoBar();if($('bellSheet').classList.contains('on'))renderBell()}
+function hashOpen(){const m=location.hash.match(/^#open-([0-9a-f-]{36})-([a-z]+)$/i);if(!m)return;history.replaceState(null,'',location.pathname);
+  const t=D.trips.find(x=>x.remote&&x.remote.id===m[1]);if(t){if(S!==t)openTrip(t);show(KIND_TAB[m[2]]||'plan')}setTimeout(openBell,t?400:50)}
+$('bellBtn').addEventListener('click',openBell);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bell],[data-bclose],[data-remind],[data-nopen],[data-todo],[data-pushsw],[data-pushset],[data-pushyes],[data-pushno]');if(!t)return;const d=t.dataset;
+  if(d.bell!=null)return openBell();
+  if(d.bclose!=null){$('bellSheet').classList.remove('on');return renderTodoBar()}
+  if(d.remind!=null){const r=remList[+d.remind];if(r)sendRemind(r,t);return}
+  if(d.todo){$('bellSheet').classList.remove('on');if(d.todo==='budget'){const i=S.people.findIndex(p=>p.id===me);show('group');const b=document.querySelector(`[data-p="${i}"]`);if(b)b.click();return}return show(d.todo)}
+  if(d.nopen){const[id,k]=d.nopen.split('|'),tr=D.trips.find(x=>x.remote&&x.remote.id===id);$('bellSheet').classList.remove('on');if(tr){if(S!==tr)openTrip(tr);show(KIND_TAB[k]||'plan')}else toast('That trip isn’t on this device yet.');return}
+  if(d.pushsw!=null)return setPush(t.getAttribute('aria-checked')!=='true');
+  if(d.pushset!=null){try{FSAndroid.openNotifSettings()}catch(e){}return}
+  if(d.pushyes!=null)return setPush(true);
+  if(d.pushno!=null){D.pushAsk=1;save();return renderTodoBar()}});
+setInterval(()=>{if(!document.hidden)loadInbox()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadInbox();if(BRIDGE()&&$('bellSheet').classList.contains('on'))renderBell()}});
+addEventListener('hashchange',hashOpen);
+setTimeout(()=>{hashOpen();loadInbox();if(BRIDGE()&&D.pushOn)(async()=>{try{await sbInit();const r=await sb.rpc('inbox_key');if(!r.error&&r.data)FSAndroid.setInbox(r.data,SB_URL,SB_KEY)}catch(e){}})()},600);
+renderTodoBar();
 /* ---------- tutorial tour ---------- */
 const TOUR=[
  {mid:1,h:'Quick tour?',p:'See how Fair Share works in about 30 seconds. You can skip it now and replay it any time from the ? button at the top.'},
