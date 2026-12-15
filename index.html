@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fair Share trip budget</title>
+<title>Togo trip budget</title>
 <meta name="claude:search" content="A phone app prototype for friends planning a trip together. The group lists trip costs with cheaper alternatives, each person privately enters what they can spend by passing the phone, and the app says whether the plan fits everyone without revealing anyone's number. Trips have dates, polls for In, Maybe or Can't, member roles and announcements. During the trip a Spent tab logs who paid for what and works out who owes whom, like an expense splitter. If the group agrees, budgets can be pooled so friends cover each other. It has a dark look with lime green accents on a hairline grid. It suggests the smallest set of cheaper swaps that makes the trip affordable for the whole group, like a group budget checker or travel cost splitter.">
 <meta name="theme-color" content="#0a0d0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fair Share">
+<meta name="apple-mobile-web-app-title" content="Togo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -292,7 +292,7 @@ html[data-fs=light] #toast{background:var(--navy);color:#fff}
     <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="var(--lime)"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="var(--lime-ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
     <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
     <button class="themebtn bellbtn" id="bellBtn" aria-label="Reminders" title="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><span class="bdg hide" id="bellN"></span></button>
-    <button class="themebtn helpbtn" id="helpBtn" aria-label="How Fair Share works (tutorial)" title="Tutorial">?</button>
+    <button class="themebtn helpbtn" id="helpBtn" aria-label="How Togo works (tutorial)" title="Tutorial">?</button>
     <button class="themebtn" id="themeBtn" aria-label="Theme"></button>
     <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
   </header>
@@ -526,7 +526,7 @@ async function drawSummary(){const W=1080,H=1350,c=document.createElement('canva
   const sum=rows.reduce((t,r)=>t+r.v,0)||1,st=settlements(balances());
   // header
   x.fillStyle=lime;rr(x,72,72,64,44,10);x.fill();x.fillStyle=bg;x.beginPath();x.arc(72,94,9,0,7);x.arc(136,94,9,0,7);x.fill();x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--lime-ink').trim()||'#0a0d0b';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(91,95);x.lineTo(101,105);x.lineTo(118,86);x.stroke();
-  x.fillStyle=ink;x.font='800 34px "Inter Tight", sans-serif';x.fillText('Fair Share',156,106);
+  x.fillStyle=ink;x.font='800 34px "Inter Tight", sans-serif';x.fillText('Togo',156,106);
   x.font='800 84px "Inter Tight", sans-serif';x.fillText(fitText(x,S.name||'Our trip',W-144),72,230);
   x.fillStyle=mute;x.font='500 34px Inter, sans-serif';x.fillText(`${S.from&&S.to?fmtD(S.from)+' to '+fmtD(S.to)+' · ':''}${S.people.length} ${S.people.length===1?'person':'people'}`,72,286);
   // stat cards
@@ -545,7 +545,7 @@ async function drawSummary(){const W=1080,H=1350,c=document.createElement('canva
   x.fillStyle=mute;x.font='500 28px Inter, sans-serif';x.fillText('Top costs: '+fitText(x,cats.map(([k,v])=>`${k} ${money(v)}`).join(' · ')||'none yet',800),112,1050);
   // footer
   x.fillStyle=st.length?ink:lime;x.font='700 36px "Inter Tight", sans-serif';x.fillText(st.length?`${st.length} payment${st.length>1?'s':''} left to settle up`:'All settled up ✓',72,1170);
-  x.fillStyle=mute;x.font='500 28px Inter, sans-serif';x.fillText('Planned and split with Fair Share',72,1250);
+  x.fillStyle=mute;x.font='500 28px Inter, sans-serif';x.fillText('Planned and split with Togo',72,1250);
   return c}
 let sumURL=null;
 async function openSummary(){toast('Making your summary…');const c=await drawSummary();const url=c.toDataURL('image/png');sumURL=url;
@@ -556,9 +556,9 @@ async function openSummary(){toast('Making your summary…');const c=await drawS
    <div class="ebtns">${canShare?'<button class="btn" data-sumshare>Share to WhatsApp or more</button>':''}${IN_APP?'':`<a class="btn ${canShare?'ghost':''}" href="${url}" download="${esc((S.name||'trip').replace(/[^\w-]+/g,'-'))}-summary.png">Save image</a>`}</div>`;
   $('sumSheet').classList.add('on');$('sumSheet').scrollTop=0}
 async function shareSummary(){if(!sumURL)return;const name=(S.name||'trip').replace(/[^\w-]+/g,'-')+'-summary.png';
-  if(IN_APP&&window.FSAndroid){window.FSAndroid.shareImage(sumURL.split(',')[1],name,`${S.name||'Our trip'} on Fair Share`);return}
+  if(IN_APP&&window.FSAndroid){window.FSAndroid.shareImage(sumURL.split(',')[1],name,`${S.name||'Our trip'} on Togo`);return}
   try{const blob=await (await fetch(sumURL)).blob(),file=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:`${S.name||'Our trip'} on Fair Share`});else toast('Use Save image, then send it on WhatsApp.')}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share. Use Save image instead.')}}
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:`${S.name||'Our trip'} on Togo`});else toast('Use Save image, then send it on WhatsApp.')}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share. Use Save image instead.')}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-summary]'))return openSummary();if(e.target.closest('[data-sumclose]'))return $('sumSheet').classList.remove('on');if(e.target.closest('[data-sumshare]'))return shareSummary()});
 /* ---------- bill scanning (on this device) ---------- */
 let ocrW=null;
@@ -605,14 +605,14 @@ function savePlan(){const g=svg_(),goal=g.goal!=null?g.goal:Math.round(costOf(cu
   const months=Math.max(1,Math.floor((dt||0)/30.44)),monthly=Math.ceil(left/months);
   const now=new Date(),thisMonth=g.log.some(x=>{const d=new Date(x.ts);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
   return{g,goal,saved,left,dt,months,monthly,due:left>0&&!thisMonth&&now.getDate()>=g.day}}
-function calLink(sp){const t=`Fair Share: save ${S.cur}${sp.monthly.toLocaleString()} for ${S.name||'the trip'}`,d=new Date();d.setDate(sp.g.day);if(d<new Date(today()+'T00:00'))d.setMonth(d.getMonth()+1);d.setHours(19,0,0,0);
-  const desc='Your private saving goal in Fair Share. Open the app and add what you saved.',n=sp.months;
+function calLink(sp){const t=`Togo: save ${S.cur}${sp.monthly.toLocaleString()} for ${S.name||'the trip'}`,d=new Date();d.setDate(sp.g.day);if(d<new Date(today()+'T00:00'))d.setMonth(d.getMonth()+1);d.setHours(19,0,0,0);
+  const desc='Your private saving goal in Togo. Open the app and add what you saved.',n=sp.months;
   const pad=x=>String(x).padStart(2,'0'),ds=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,e=new Date(d.getTime()+15*6e4);
   if(IN_APP)return `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${encodeURIComponent(t)};S.description=${encodeURIComponent(desc)};l.beginTime=${d.getTime()};l.endTime=${e.getTime()};S.rrule=${encodeURIComponent('FREQ=MONTHLY;COUNT='+n)};end`;
-  if(IS_IOS)return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fair Share//EN','BEGIN:VEVENT',`UID:${uid()}@fairshare`,`DTSTAMP:${ds(new Date())}`,`DTSTART:${ds(d)}`,`DTEND:${ds(e)}`,`RRULE:FREQ=MONTHLY;COUNT=${n}`,`SUMMARY:${t}`,`DESCRIPTION:${desc}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',`DESCRIPTION:${t}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  if(IS_IOS)return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Togo//EN','BEGIN:VEVENT',`UID:${uid()}@fairshare`,`DTSTAMP:${ds(new Date())}`,`DTSTART:${ds(d)}`,`DTEND:${ds(e)}`,`RRULE:FREQ=MONTHLY;COUNT=${n}`,`SUMMARY:${t}`,`DESCRIPTION:${desc}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',`DESCRIPTION:${t}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'));
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&details=${encodeURIComponent(desc)}&dates=${ds(d)}/${ds(e)}&recur=${encodeURIComponent('RRULE:FREQ=MONTHLY;COUNT='+n)}`}
 function saveCard(){const dt=daysToTrip();
-  if(dt==null)return `<h2>Saving goal</h2><div class="card"><p class="mute" style="margin:0">Add trip dates above and Fair Share works out how much to put aside each month. Only you see it.</p></div>`;
+  if(dt==null)return `<h2>Saving goal</h2><div class="card"><p class="mute" style="margin:0">Add trip dates above and Togo works out how much to put aside each month. Only you see it.</p></div>`;
   if(dt<=0)return '';
   const sp=savePlan(),pct=sp.goal?Math.min(100,sp.saved/sp.goal*100):0;
   return `<h2>Saving goal</h2><div class="card save"><p class="mute" style="margin:0 0 8px">Private: this stays on this phone and is never sent to the group.</p>
@@ -625,7 +625,7 @@ function saveCard(){const dt=daysToTrip();
     <label for="svGoal">My goal</label><input id="svGoal" type="number" inputmode="decimal" min="0" value="${sp.goal}" data-svgoal>
     <p class="mute" style="margin:4px 0 0">Starts at the plan's cost per person. Change it if you'll spend more or less.</p>
     <label for="svDay">Remind me on day</label><select id="svDay" data-svday>${Array.from({length:28},(_,i)=>`<option${sp.g.day===i+1?' selected':''}>${i+1}</option>`).join('')}</select>
-    <a class="btn small ghost" style="margin-top:10px;width:100%" href="${esc(calLink(sp))}" ${IS_IOS&&!IN_APP?'download="fair-share-saving.ics"':'target="_blank" rel="noopener"'}>Add monthly reminder to my calendar</a>
+    <a class="btn small ghost" style="margin-top:10px;width:100%" href="${esc(calLink(sp))}" ${IS_IOS&&!IN_APP?'download="togo-saving.ics"':'target="_blank" rel="noopener"'}>Add monthly reminder to my calendar</a>
     <p class="mute" style="margin:6px 0 0">The app also reminds you here each month on that day.</p>
     ${sp.g.log.length?`<button class="linkbtn" data-svundo style="margin-top:8px">Undo last saving (${money(sp.g.log[sp.g.log.length-1].a)})</button>`:''}</details></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-svadd]')){const v=parseFloat($('svAdd').value);if(!(v>0))return toast('Enter how much you saved');svg_().log.push({a:v,ts:Date.now()});toast('Nice. '+money(v)+' saved.');return render()}
@@ -712,7 +712,7 @@ function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'o
   <div><label for="eTo">To</label><input id="eTo" data-ef="to" value="${esc(e.to)}" placeholder="e.g. Goa" autocomplete="off"></div></div>
   <label class="chk"><input type="checkbox" data-ef="ret"${e.ret?' checked':''}> Return journey (price both ways)</label>
   <p class="mute" style="margin:6px 0 10px">${S.from?`For ${esc(fmtD(S.from))}. `:'Add trip dates on the Plan tab for better prices. '}Prices are per person.</p>
-  ${can?`<button class="btn" id="eGo"${EB?' disabled':''}>${EB?'Searching…':(R.route||fr?'Search again':'Get estimates')}</button>`:`<p class="mute">Price estimates work in the Fair Share app and web app, not in this preview.</p>`}
+  ${can?`<button class="btn" id="eGo"${EB?' disabled':''}>${EB?'Searching…':(R.route||fr?'Search again':'Get estimates')}</button>`:`<p class="mute">Price estimates work in the Togo app and web app, not in this preview.</p>`}
   ${e.err?`<p class="warnp">${esc(e.err)}</p>`:''}</div>`;
   if(R.route){const r=R.route,each=carEach(e);
     h+=estCard('car','By car (fuel)',`<p class="mute" style="margin:4px 0">${r.km.toLocaleString()} km${r.mins?' · about '+hrs(r.mins/60):''} each way, from Google Maps.</p>
@@ -786,11 +786,11 @@ $('estInner').addEventListener('input',e=>{const t=e.target,k=t.dataset.ef;if(!k
   if(nt)nt.textContent=`Fuel only, ${s.ret?'return':'one way'}, split between ${n} ${n===1?'person':'people'}. Tolls and parking not included.`});
 /* ---------- group ---------- */
 function inviteText(){const ph=D.invPhone||'both',L=inviteLink(),C=S.remote&&S.remote.code;
-  let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
+  let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Togo. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
   if(!ON())return t+', and enter your budget privately when we meet.';
   t+=', and enter your budget privately in the app.\n\n';
   if(L)t+=`Join link: ${L}\n`;t+=`Trip code: ${C}\n`;
-  const an=`Android: install the Fair Share app from ${APK_URL}, then tap the join link (it opens in the app) or open the app and enter the trip code under "Join a friend's trip".`,
+  const an=`Android: install the Togo app from ${APK_URL}, then tap the join link (it opens in the app) or open the app and enter the trip code under "Join a friend's trip".`,
    ip=`iPhone: open the join link in Safari, then tap Share and "Add to Home Screen" to keep it as an app.`;
   return t+'\n'+(ph==='android'?an:ph==='iphone'?ip:an+'\n\n'+ip)}
 function renderGroup(){
@@ -918,7 +918,7 @@ function expLine(x){
 }
 const UPI_APPS=[['gpay','Google Pay','com.google.android.apps.nbu.paisa.user','gpay://upi/pay'],['phonepe','PhonePe','com.phonepe.app','phonepe://pay'],['paytm','Paytm','net.one97.paytm','paytmmp://pay'],['cred','CRED','com.dreamplug.androidapp','credpay://upi/pay'],['any','Other UPI app','','upi://pay']];
 const UPI_RE=/^[a-z0-9.\-_]{2,256}@[a-z][a-z0-9.\-]{1,63}$/i;let upiEdit=null;
-function upiParams(to,a){return `pa=${encodeURIComponent(to.upi)}&pn=${encodeURIComponent(to.n)}&am=${a.toFixed(2)}&cu=INR&tn=${encodeURIComponent(('Fair Share '+(S.name||'trip')).slice(0,50))}`}
+function upiParams(to,a){return `pa=${encodeURIComponent(to.upi)}&pn=${encodeURIComponent(to.n)}&am=${a.toFixed(2)}&cu=INR&tn=${encodeURIComponent(('Togo '+(S.name||'trip')).slice(0,50))}`}
 function upiHref(app,to,a){const q=upiParams(to,a),[k,,pkg,ios]=app;
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return ios+'?'+q;
   return pkg?`intent://pay?${q}#Intent;scheme=upi;package=${pkg};end`:'upi://pay?'+q}
@@ -935,7 +935,7 @@ function settleCard(st){
       :`<p class="mute" style="margin:4px 0 0">${esc(to.n)} hasn't added a UPI ID yet.${ON()?` Ask them to add it here on the Spent tab.`:''}</p>`}
     if(ON()&&t===me)pay+=`<button class="linkbtn" style="margin-top:6px" data-bell>Remind ${esc(pname(f))}</button>`;
     return `<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button>${pay?`<div style="grid-column:1/-1">${pay}</div>`:''}</div>`}).join('');
-  return `<div class="card">${tog}${mine}${st.length?rows:'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.${on?' Payments happen in your UPI app. Fair Share never sees your bank details.':''}</p></div>`}
+  return `<div class="card">${tog}${mine}${st.length?rows:'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.${on?' Payments happen in your UPI app. Togo never sees your bank details.':''}</p></div>`}
 function upiField(p,label){const can=ON()?p.id===me:true;
   return `<div class="upif"><label for="upi-${esc(p.id)}">${esc(label)}</label>${can?`<div class="row2"><input id="upi-${esc(p.id)}" data-upiin="${esc(p.id)}" value="${esc(p.upi||(ON()?D.myUpi:(D.upiBook||{})[(p.n||'').toLowerCase()])||'')}" placeholder="name@okhdfc" autocapitalize="off" autocomplete="off" inputmode="email"><button class="btn small" data-upisave="${esc(p.id)}">Save</button></div>`:`<p>${esc(p.upi||'Not added')}</p>`}</div>`}
 async function saveUpi(pid){const el=document.querySelector(`[data-upiin="${CSS.escape(pid)}"]`);if(!el)return;const v=el.value.trim();
@@ -1120,11 +1120,11 @@ $('expInner').addEventListener('click',e=>{if(!F)return;const t=e.target.closest
 /* ---------- trips sheet ---------- */
 let delArm=null;
 function joinBanner(){
-  if(IN_APP)return `<div class="card"><p class="mute" style="margin:0">Want join links from WhatsApp to open straight in this app? Turn on Fair Share's links once.</p><a class="btn small ghost" style="margin-top:8px" href="fsapp://linksettings">Open link settings</a></div>`;
+  if(IN_APP)return `<div class="card"><p class="mute" style="margin:0">Want join links from WhatsApp to open straight in this app? Turn on Togo's links once.</p><a class="btn small ghost" style="margin-top:8px" href="fsapp://linksettings">Open link settings</a></div>`;
   if(!IS_ANDROID)return '';
   const code=joinPrefill,fb=encodeURIComponent(APK_URL);
   const open=code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${fb};end">Open in app</a>`:'';
-  return `<div class="card"><p style="margin:0"><b>On Android?</b> The Fair Share app works best.</p><div class="ebtns">${open}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="mute" style="margin:6px 0 0">Or carry on here in the browser.</p></div>`}
+  return `<div class="card"><p style="margin:0"><b>On Android?</b> The Togo app works best.</p><div class="ebtns">${open}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="mute" style="margin:6px 0 0">Or carry on here in the browser.</p></div>`}
 function renderTrips(){
   $('tripInner').innerHTML=`<div class="shead"><h2 id="trH">Your trips</h2><button class="x" data-tclose aria-label="Close">×</button></div>
   <div class="card">${D.trips.map(t=>`<div class="exp"><button class="x" style="text-align:left;color:var(--ink);font-size:16px" data-tgo="${esc(t.id)}"><b>${esc(t.name||'Untitled trip')}${t.id===S.id?'<span class="badge lime">Open</span>':''}${t.remote?'<span class="badge">Online</span>':''}</b><span class="mute">${t.from&&t.to?esc(fmtD(t.from)+' to '+fmtD(t.to))+' · ':''}${t.people.length} people</span></button><span></span>
@@ -1327,7 +1327,7 @@ let linkCode=null,linkT=null;
 async function makeLinkCode(){try{await sbInit();const r=await sb.rpc('new_link_code');if(r.error)throw r.error;linkCode={c:r.data,exp:Date.now()+600000};clearTimeout(linkT);linkT=setTimeout(()=>{linkCode=null;if(view==='group')render(true)},600000);render(true)}
   catch(e){toast(/new_link_code/.test(String(e&&e.message))?'Device linking isn’t set up on the server yet. Ask the trip owner to run devices.sql.':errMsg(e))}}
 function linkBox(){const c=linkCode&&linkCode.exp>Date.now()?linkCode.c:null;
-  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0"><b>Use Fair Share on another device</b></p><p class="mute" style="margin:4px 0 8px">Same you on your phone and laptop. Get a one-time code here, then on the other device open Fair Share or the invite link and tap "Already joined on another device?".</p>
+  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0"><b>Use Togo on another device</b></p><p class="mute" style="margin:4px 0 8px">Same you on your phone and laptop. Get a one-time code here, then on the other device open Togo or the invite link and tap "Already joined on another device?".</p>
    ${c?`<div class="code">${esc(c.slice(0,5))}-${esc(c.slice(5))}</div><p class="mute" style="text-align:center;margin:4px 0 0">Works once, for 10 minutes. Don't share it: it lets a device act as you.</p>`:`<button class="btn small ghost" style="width:100%" data-mklink>Get a link code</button>`}${linkForm('gLink').replace('Already joined on another device?','Got a code from your other device?')}</div>`}
 function linkForm(id){return `<details class="pcat wlink"><summary>Already joined on another device?</summary><p class="mute" style="margin:6px 0">On the device you already use, open the trip, go to Group and tap "Get a link code". Then type the code here.</p>
   <form data-linkf="${id}" autocomplete="off"><label for="${id}">Link code</label><div class="row2"><input id="${id}" placeholder="e.g. 7F3A9-C21B4" autocapitalize="characters" autocomplete="off" maxlength="14"><button class="btn small">Link</button></div></form></details>`}
@@ -1367,9 +1367,9 @@ const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),STANDALONE=matchMedia
 let wMode='new';
 function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.logo svg').outerHTML;
   let tip='';
-  if(!IN_APP&&IS_ANDROID)tip=`<div class="card"><p style="margin:0"><b>On Android?</b> The Fair Share app works best.</p><div class="ebtns">${code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end">Open in app</a>`:''}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="wtip">Or join right here in the browser.</p></div>`;
-  else if(!IN_APP&&IS_IOS&&!STANDALONE)tip=`<p class="wtip">On iPhone: after joining, tap the Share button in Safari, then "Add to Home Screen" to keep Fair Share as an app.</p>`;
-  $('welcome').innerHTML=`<button type="button" class="wskip" data-wskip>Skip intro</button><div class="win"><div class="wlogo">${logo}Fair Share</div>
+  if(!IN_APP&&IS_ANDROID)tip=`<div class="card"><p style="margin:0"><b>On Android?</b> The Togo app works best.</p><div class="ebtns">${code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end">Open in app</a>`:''}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="wtip">Or join right here in the browser.</p></div>`;
+  else if(!IN_APP&&IS_IOS&&!STANDALONE)tip=`<p class="wtip">On iPhone: after joining, tap the Share button in Safari, then "Add to Home Screen" to keep Togo as an app.</p>`;
+  $('welcome').innerHTML=`<button type="button" class="wskip" data-wskip>Skip intro</button><div class="win"><div class="wlogo">${logo}Togo</div>
    <h1 id="wH">Plan trips your <em>whole group</em> can afford.</h1>
    <ul class="wpts"><li><span class="wi">1</span><span><b>Budgets stay private</b>Everyone adds what they can spend on their own phone. Nobody sees anyone else's number.</span></li>
    <li><span class="wi">2</span><span><b>No awkward thumbs-up</b>The app tells the group if the plan fits everyone, and suggests cheaper swaps if it doesn't.</span></li>
@@ -1377,9 +1377,9 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
    <div class="card"><h2>${code?'You’re invited':'Join your friends’ trip'}</h2>
     <p style="margin:0 0 8px">Have you already joined this trip on another phone or laptop?</p>
     <div class="seg" role="group" aria-label="Joined before?"><button type="button" data-wmode="new" aria-pressed="${wMode==='new'}">No, I'm new</button><button type="button" data-wmode="link" aria-pressed="${wMode==='link'}">Yes, on another device</button></div>
-    ${wMode==='link'?`<ol class="wsteps"><li>On the device you already use, open Fair Share and the trip.</li><li>Go to the <b>Group</b> tab and tap <b>Get a link code</b>.</li><li>Type the code here. You'll be the same person, with the same name and budget.</li></ol>
+    ${wMode==='link'?`<ol class="wsteps"><li>On the device you already use, open Togo and the trip.</li><li>Go to the <b>Group</b> tab and tap <b>Get a link code</b>.</li><li>Type the code here. You'll be the same person, with the same name and budget.</li></ol>
      <form data-linkf="wLink" autocomplete="off"><label for="wLink">Link code</label><div class="row2"><input id="wLink" placeholder="e.g. 7F3A9-C21B4" autocapitalize="characters" autocomplete="off" maxlength="14"><button class="btn small">Link</button></div></form>
-     <p class="wtip">Don't see "Get a link code" on your phone? Update the Fair Share app there first.</p>`
+     <p class="wtip">Don't see "Get a link code" on your phone? Update the Togo app there first.</p>`
     :`<form id="wJoin" autocomplete="off">
     <label for="wName">Your name</label><input id="wName" maxlength="40" value="${esc(D.myName||'')}" placeholder="What friends call you" autocomplete="given-name">
     <label for="wCode">Trip code</label><input id="wCode" value="${esc(code)}" placeholder="e.g. 3fa9c21b7d04" autocapitalize="off" autocomplete="off">
@@ -1419,11 +1419,11 @@ function todos(){const t=S,out={mine:[],others:[]};if(!t)return out;const on=ON(
   st.filter(s=>on?s[1]===me:true).forEach(([f,to,a])=>out.others.push({k:'pay',ids:[f],to,amt:a,t:on?`${pname(f)} owes you ${money2(a)}`:`${pname(f)} owes ${pname(to)} ${money2(a)}`}));
   return out}
 function remText(r,forWa){const trip=S.name||'our trip',who=forWa?names(r.ids.map(pname))+', ':'';
-  if(r.k==='budget')return `${who}please add your budget for ${trip} in Fair Share. It stays private: nobody sees your number, the app only tells us if the plan fits everyone.`;
-  if(r.k==='status')return `${who}are you In, Maybe or Can’t for ${trip}? Tap your answer in Fair Share.`;
-  if(r.k==='vote')return `${who}please vote on “${r.poll}” for ${trip} in Fair Share.`;
+  if(r.k==='budget')return `${who}please add your budget for ${trip} in Togo. It stays private: nobody sees your number, the app only tells us if the plan fits everyone.`;
+  if(r.k==='status')return `${who}are you In, Maybe or Can’t for ${trip}? Tap your answer in Togo.`;
+  if(r.k==='vote')return `${who}please vote on “${r.poll}” for ${trip} in Togo.`;
   if(r.k==='pay'){const to=S.people.find(p=>p.id===r.to);return `${who}${ON()?'you owe me':'please pay '+pname(r.to)} ${money2(r.amt)} for ${trip}. Settle up on the Spent tab${to&&to.upi?` (UPI: ${to.upi})`:''}, then tap Mark paid.`}
-  return `${who}a reminder about ${trip} in Fair Share.`}
+  return `${who}a reminder about ${trip} in Togo.`}
 function remRow(r,i){const wa='https://wa.me/?text='+encodeURIComponent(remText(r,true));
   return `<div class="remrow"><span>${esc(r.t)}</span><span class="rembtns">${ON()?`<button class="btn small" data-remind="${i}">Remind</button>`:''}<a class="btn small ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></span></div>`}
 async function sendRemind(r,btn){if(!ON())return;if(btn){btn.disabled=true;btn.textContent='Sending…'}
@@ -1431,24 +1431,24 @@ async function sendRemind(r,btn){if(!ON())return;if(btn){btn.disabled=true;btn.t
     const n=q.data||0,who=names(r.ids.map(pname));toast(n?`Reminder sent to ${n===r.ids.length?who:n+' of them'}`:`You already reminded ${who} in the last 6 hours`);
     if(btn){btn.textContent=n?'Sent':'Sent earlier'}}
   catch(e){if(btn){btn.disabled=false;btn.textContent='Remind'}toast(/send_nudge/.test(String(e&&e.message))?'Reminders aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}}
-function pushCard(){if(!IN_APP)return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">${IS_ANDROID?'Install the Fair Share app to get reminders as notifications, even when the app is closed.':'Reminders from friends show here, on the bell, whenever you open Fair Share. Friends can also remind you on WhatsApp.'}</p>${IS_ANDROID?`<a class="btn small ghost" style="margin-top:8px" href="${esc(APK_URL)}">Get the Android app</a>`:''}</div>`;
-  if(!BRIDGE())return `<div class="card"><p class="mute" style="margin:0">Update the Fair Share app to get reminders as phone notifications.</p></div>`;
+function pushCard(){if(!IN_APP)return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">${IS_ANDROID?'Install the Togo app to get reminders as notifications, even when the app is closed.':'Reminders from friends show here, on the bell, whenever you open Togo. Friends can also remind you on WhatsApp.'}</p>${IS_ANDROID?`<a class="btn small ghost" style="margin-top:8px" href="${esc(APK_URL)}">Get the Android app</a>`:''}</div>`;
+  if(!BRIDGE())return `<div class="card"><p class="mute" style="margin:0">Update the Togo app to get reminders as phone notifications.</p></div>`;
   if(!D.trips.some(t=>t.remote))return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">Work for online trips. Share a trip from the Group tab, or join a friend’s trip.</p></div>`;
   let st='off';try{st=FSAndroid.notifState()}catch(e){}
   const on=D.pushOn&&st==='on';
-  return `<div class="card"><div class="upitog" style="border:0;padding:0"><span><b>Phone notifications</b><span class="mute">${on?'On. Fair Share checks about every 30 minutes for reminders, announcements and new expenses.':D.pushOn&&st==='blocked'?'Notifications are blocked for Fair Share in your phone settings.':'Get reminders even when the app is closed.'}</span></span><button class="sw" role="switch" aria-checked="${on}" data-pushsw aria-label="Phone notifications"><i></i></button></div>
+  return `<div class="card"><div class="upitog" style="border:0;padding:0"><span><b>Phone notifications</b><span class="mute">${on?'On. Togo checks about every 30 minutes for reminders, announcements and new expenses.':D.pushOn&&st==='blocked'?'Notifications are blocked for Togo in your phone settings.':'Get reminders even when the app is closed.'}</span></span><button class="sw" role="switch" aria-checked="${on}" data-pushsw aria-label="Phone notifications"><i></i></button></div>
    ${D.pushOn&&st==='blocked'?'<button class="btn small ghost" style="margin-top:10px" data-pushset>Open notification settings</button>':''}</div>`}
 async function setPush(want){if(!BRIDGE())return;
   if(!want){D.pushOn=false;save();try{FSAndroid.setInbox('','','')}catch(e){}return renderBell()}
   try{await sbInit();const r=await sb.rpc('inbox_key');if(r.error)throw r.error;D.pushOn=true;D.pushAsk=1;save();FSAndroid.setInbox(r.data,SB_URL,SB_KEY);FSAndroid.askPermission()}
   catch(e){toast(/inbox_key/.test(String(e&&e.message))?'Notifications aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}renderBell();renderTodoBar()}
-window.fsNotifResult=s=>{if(s!=='on'&&D.pushOn)toast('Notifications are off for Fair Share. Turn them on in phone settings.');renderBell()};
+window.fsNotifResult=s=>{if(s!=='on'&&D.pushOn)toast('Notifications are off for Togo. Turn them on in phone settings.');renderBell()};
 function renderBell(){const box=$('bellInner');if(!box)return;const td=todos();remList=td.others;
   const ns=inbox.slice(0,30).map(n=>`<button class="nrow${n.seen_at?'':' new'}" data-nopen="${esc(n.trip_id)}|${esc(n.kind)}"><span><b>${esc(n.from_name)}</b> <span class="mute">· ${esc(n.trip_name||'Trip')} · ${ago(Date.parse(n.created_at))}</span></span><span>${esc(n.body)}</span></button>`).join('');
   box.innerHTML=`<div class="shead"><h2 id="bnH">Reminders${S.name?`<span class="mute" style="display:block;font-size:14px;font-weight:500">${esc(S.name)}</span>`:''}</h2><button class="x" data-bclose aria-label="Close">×</button></div>
    ${ON()?`<h2>Your to-dos</h2><div class="card">${td.mine.length?td.mine.map(m=>`<button class="nrow todo" data-todo="${m.go}"><b>${esc(m.t)}</b>${m.s?`<span class="mute">${esc(m.s)}</span>`:''}</button>`).join(''):'<p class="mute" style="margin:0">Nothing for you to do right now.</p>'}</div>`:''}
    <h2>Waiting on friends</h2><div class="card">${td.others.length?td.others.map(remRow).join(''):'<p class="mute" style="margin:0">Nobody. Everyone is up to date.</p>'}
-   <p class="mute" style="margin:8px 0 0">${ON()?'Remind sends a nudge to their Fair Share app (once every 6 hours at most). WhatsApp opens a ready-made message.':'This trip isn’t online, so reminders go by WhatsApp. Share it from the Group tab to send reminders in the app.'}</p></div>
+   <p class="mute" style="margin:8px 0 0">${ON()?'Remind sends a nudge to their Togo app (once every 6 hours at most). WhatsApp opens a ready-made message.':'This trip isn’t online, so reminders go by WhatsApp. Share it from the Group tab to send reminders in the app.'}</p></div>
    ${ns?`<h2>From friends</h2><div class="card">${ns}</div>`:''}
    <h2>Notifications</h2>${pushCard()}`}
 function openBell(){renderBell();$('bellSheet').classList.add('on');$('bellSheet').scrollTop=0;loadInbox(true)}
@@ -1484,14 +1484,14 @@ setTimeout(()=>{hashOpen();loadInbox();if(BRIDGE()&&D.pushOn)(async()=>{try{awai
 renderTodoBar();
 /* ---------- tutorial tour ---------- */
 const TOUR=[
- {mid:1,h:'Quick tour?',p:'See how Fair Share works in about 30 seconds. You can skip it now and replay it any time from the ? button at the top.'},
+ {mid:1,h:'Quick tour?',p:'See how Togo works in about 30 seconds. You can skip it now and replay it any time from the ? button at the top.'},
  {v:'plan',el:'#ticket',h:'Your trip ticket',p:'This shows what the trip costs. Switch between each person and the whole group. Tap the trip name to rename it.'},
  {v:'plan',el:'#cats>.card',h:'Plan the trip',p:'Pick an option for travel, stay, food and activities. Add your own options with any amount, and the price updates as you go.'},
  {v:'days',tab:1,h:'Day by day',p:'Lay out what you will do each day of the trip.'},
  {v:'group',tab:1,h:'Bring your friends',p:'Invite friends with a link or trip code. Each person joins on their own phone.'},
  {v:'check',tab:1,h:'Can everyone afford it?',p:'Everyone types the most they can spend, privately. Nobody sees anyone else’s number. The app only says if the plan fits the whole group, and suggests cheaper swaps if it doesn’t.'},
  {v:'vote',tab:1,h:'Decide together',p:'Ask who is really in and run quick polls, so nobody hides behind a thumbs-up.'},
- {v:'spent',tab:1,h:'Split what you spend',p:'Add expenses or scan a bill during the trip. Fair Share works out who owes whom and lets you settle up with UPI.'},
+ {v:'spent',tab:1,h:'Split what you spend',p:'Add expenses or scan a bill during the trip. Togo works out who owes whom and lets you settle up with UPI.'},
  {v:'plan',el:'#tripBtn',h:'More than one trip?',p:'Switch trips or start a new one here. The ? button next to it replays this tour.'},
  {mid:1,end:1,h:'You’re all set',p:'Start by planning your trip, then invite your friends from the Group tab.'}];
 let tourI=0,tourFrom='plan';
