@@ -1,4 +1,4 @@
-# Togo
+# Togo: together, let's go
 
 A phone app for friends planning a trip together. Everyone enters what they can spend privately, and the app says whether the plan fits everyone without revealing anyone's number. It also handles dates, polls, group chat, pooling budgets and Splitwise-style expense splitting.
 

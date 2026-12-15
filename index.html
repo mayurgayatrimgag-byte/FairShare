@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Togo trip budget</title>
+<title>Togo: together, let's go</title>
 <meta name="claude:search" content="A phone app prototype for friends planning a trip together. The group lists trip costs with cheaper alternatives, each person privately enters what they can spend by passing the phone, and the app says whether the plan fits everyone without revealing anyone's number. Trips have dates, polls for In, Maybe or Can't, member roles and announcements. During the trip a Spent tab logs who paid for what and works out who owes whom, like an expense splitter. If the group agrees, budgets can be pooled so friends cover each other. It has a dark look with lime green accents on a hairline grid. It suggests the smallest set of cheaper swaps that makes the trip affordable for the whole group, like a group budget checker or travel cost splitter.">
 <meta name="theme-color" content="#0a0d0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,7 +94,7 @@ html[data-fs=light] .qshade{fill:#0b16320a}html[data-fs=light] .qtag{fill:#fff}
 .upif{padding:8px 0;border-bottom:1px solid var(--line)}.upif p{margin:4px 0 0}.row2{display:flex;gap:8px}.row2 .btn{flex:none}
 .linkbtn{background:none;border:0;padding:0;color:var(--lt);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .welcome{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);background-image:radial-gradient(120% 50% at 50% -10%,var(--tint),transparent 60%),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 100%,100% 120px,120px 100%;padding:calc(24px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
-.welcome .win{max-width:440px;margin:0 auto}.wlogo{display:flex;align-items:center;gap:10px;font:800 20px "Inter Tight";color:var(--ink)}
+.welcome .win{max-width:440px;margin:0 auto}.wlogo{display:flex;align-items:center;gap:10px;font:800 20px "Inter Tight";color:var(--ink)}.wtag{display:block;font:500 12px Inter;color:var(--mute);letter-spacing:.2px;margin-top:1px}
 .welcome h1{font:800 38px/1.05 "Inter Tight";letter-spacing:-.02em;margin:28px 0 12px;color:var(--ink)}.welcome h1 em{font-style:normal;color:var(--lt)}
 .wpts{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}.wpts li{display:grid;grid-template-columns:28px 1fr;gap:10px;color:var(--mute);font-size:15px;line-height:1.4}
 .wpts li b{color:var(--ink);display:block;font-size:16px}.wpts .wi{width:28px;height:28px;border-radius:50%;background:var(--tint2);color:var(--lt);display:grid;place-items:center;font:800 14px "Inter Tight"}
@@ -1369,7 +1369,7 @@ function openWelcome(){const code=joinPrefill||'',logo=document.querySelector('.
   let tip='';
   if(!IN_APP&&IS_ANDROID)tip=`<div class="card"><p style="margin:0"><b>On Android?</b> The Togo app works best.</p><div class="ebtns">${code?`<a class="btn small" href="intent://join/${esc(code)}#Intent;scheme=fairshare;package=app.fairshare;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end">Open in app</a>`:''}<a class="btn small ghost" href="${APK_URL}">Get the Android app</a></div><p class="wtip">Or join right here in the browser.</p></div>`;
   else if(!IN_APP&&IS_IOS&&!STANDALONE)tip=`<p class="wtip">On iPhone: after joining, tap the Share button in Safari, then "Add to Home Screen" to keep Togo as an app.</p>`;
-  $('welcome').innerHTML=`<button type="button" class="wskip" data-wskip>Skip intro</button><div class="win"><div class="wlogo">${logo}Togo</div>
+  $('welcome').innerHTML=`<button type="button" class="wskip" data-wskip>Skip intro</button><div class="win"><div class="wlogo">${logo}<span>Togo<small class="wtag">together, let's go</small></span></div>
    <h1 id="wH">Plan trips your <em>whole group</em> can afford.</h1>
    <ul class="wpts"><li><span class="wi">1</span><span><b>Budgets stay private</b>Everyone adds what they can spend on their own phone. Nobody sees anyone else's number.</span></li>
    <li><span class="wi">2</span><span><b>No awkward thumbs-up</b>The app tells the group if the plan fits everyone, and suggests cheaper swaps if it doesn't.</span></li>
