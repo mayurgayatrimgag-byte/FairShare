@@ -218,6 +218,12 @@ a.btn{text-decoration:none;text-align:center}
 .tour .tskip{white-space:nowrap;background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tour .btn{min-height:44px}
 @media(max-width:400px){.tour .tdots{display:none}}
+.estbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;min-height:44px;padding:0 14px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:var(--lt);font:600 15px Inter;cursor:pointer;text-align:left}
+.row2e,.row3e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row3e{grid-template-columns:repeat(3,minmax(0,1fr))}.row3e label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:12px 0 0;cursor:pointer}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--lime);flex:none}
+.est .cat h3 .badge{vertical-align:middle}.estb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.estb .btn{flex:1 1 auto;min-width:max-content;text-decoration:none}
+.warnp{color:#ff8a7a;margin:10px 0 0;font-size:14px}html[data-fs=light] .warnp{color:#b3261e}
+.est a:not(.btn),.estsrc a{color:var(--lt)}.tot td+td,.tot th+th{padding-left:12px}.gsug{width:100%;height:64px;border:0;margin-top:10px;border-radius:12px;background:#fff}
 </style>
 <script>try{var t=(JSON.parse(localStorage.getItem("fairshare-v1"))||{}).theme||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.fs=t}catch(e){document.documentElement.dataset.fs="dark"}</script>
 </head>
@@ -350,6 +356,7 @@ a.btn{text-decoration:none;text-align:center}
 <div class="over" id="lookSheet" role="dialog" aria-modal="true" aria-labelledby="lkH"><div class="inner" id="lookInner"></div></div>
 <div class="over" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="trH"><div class="inner" id="tripInner"></div></div>
 
+<div class="over" id="estSheet" role="dialog" aria-modal="true" aria-labelledby="esH"><div class="inner" id="estInner"></div></div>
 <div class="over" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumH"><div class="inner" id="sumInner"></div></div>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-labelledby="wH"></div>
 <div id="tour" class="tour hide" role="dialog" aria-modal="true" aria-labelledby="tuH"><div class="tshade"></div><div class="tspot"></div><div class="tcard" id="tuCard"></div></div>
@@ -586,8 +593,8 @@ function renderPlan(){
   $('fName').value=S.name;$('fNights').value=S.nights;$('fFrom').value=S.from;$('fTo').value=S.to;
   $('fDays').textContent=S.from&&S.to?`${fmtD(S.from)} to ${fmtD(S.to)}: ${S.nights} night${S.nights==1?'':'s'}, ${S.nights+1} days. Nights update from your dates.`:'Pick dates and the nights fill in by themselves.';
   $('cats').innerHTML=S.cats.map((c,i)=>i===editing?editCard(c,i):`<div class="card"><div class="cat"><h3>${esc(c.n)}</h3><span><span class="num">${money(c.o[c.s][1]*mult(c))}</span> <button class="edit" data-edit="${i}" aria-label="Edit ${esc(c.n)}">Edit</button></span></div>
-  <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div></div>`).join('')
-  +`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard()+saveCard();
+  <div class="opts" role="group" aria-label="${esc(c.n)} options">${c.o.map((o,k)=>`<button class="opt" data-c="${i}" data-k="${k}" aria-pressed="${k===c.s}"><b>${esc(o[0])}</b>${money(o[1])}${unit(c)}</button>`).join('')}<button class="opt add" data-addopt="${i}">+ Your own</button></div>${i===S.cats.findIndex(isTravelCat)?`<button class="estbtn" data-est><span aria-hidden="true">✦</span> Estimate fuel, train, bus, flight</button>`:''}</div>`).join('')
+  +(S.cats.some(isTravelCat)?'':`<button class="btn ghost addcat" data-est style="margin-bottom:10px"><span aria-hidden="true">✦</span> Estimate travel prices</button>`)+`<button class="btn ghost addcat" data-addcat>+ Add another cost</button>`+totalCard()+saveCard();
   if(focusNew){const f=focusNew;focusNew=null;const el=document.querySelector(f);if(el){el.focus();el.select&&el.select()}}
 }
 function totalCard(){const n=act().length,pp=costOf(cur());
@@ -602,6 +609,73 @@ function editCard(c,i){
   ${S.cats.length>1?`<button class="x" style="width:100%;font-size:14px;text-decoration:underline" data-delcat="${i}">Remove this whole cost</button>`:''}</div>`;
 }
 function tidy(){S.cats.forEach(c=>{if(!c.n.trim())c.n='Other cost';c.o.forEach((o,k)=>{if(!String(o[0]).trim())o[0]='Option '+(k+1);if(!(o[1]>=0))o[1]=0})})}
+/* ---------- travel price estimates ---------- */
+const isTravelCat=c=>/getting there|travel|transport|flight|train|bus|journey/i.test(c.n);
+const FUEL0={'₹':105,'$':1,'€':1.7,'£':1.4,'¥':175,'฿':38,'AED':2.8};
+let EB=null;// busy flag
+function estState(){const e=S.est=S.est||{};e.from=e.from||'';e.to=e.to||S.name||'';if(e.ret==null)e.ret=true;e.kmpl=e.kmpl||15;e.ppl=e.ppl||Math.max(1,Math.min(5,act().length||4));e.res=e.res||{};return e}
+function openEst(){estState();renderEst();$('estSheet').classList.add('on');$('estSheet').scrollTop=0}
+function estBook(kind,e,r){const f=encodeURIComponent(e.from),t=encodeURIComponent(e.to),inr=S.cur==='₹';
+  if(kind==='car')return[['Maps ↗',`https://www.google.com/maps/dir/?api=1&origin=${f}&destination=${t}&travelmode=driving`]];
+  if(kind==='train')return inr?[['IRCTC ↗','https://www.irctc.co.in/nget/train-search']]:[['Find trains ↗',`https://www.google.com/search?q=${encodeURIComponent('train tickets '+e.from+' to '+e.to)}`]];
+  if(kind==='bus')return inr?[['redBus ↗',`https://www.redbus.in/bus-tickets/${e.from.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')}-to-${e.to.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')}`]]:[['Find buses ↗',`https://www.google.com/search?q=${encodeURIComponent('bus tickets '+e.from+' to '+e.to)}`]];
+  if(kind==='flight'){const d=S.from?S.from.split('-').reverse().join('/'):'';
+    const mmt=inr&&r&&r.from_iata&&r.to_iata&&d?`https://www.makemytrip.com/flight/search?itinerary=${r.from_iata}-${r.to_iata}-${d}&tripType=O&paxType=A-1_C-0_I-0&intl=false&cabinClass=E`:'https://www.makemytrip.com/flights/';
+    const gf=`https://www.google.com/travel/flights?q=${encodeURIComponent('Flights from '+e.from+' to '+e.to+(S.from?' on '+S.from:''))}`;
+    return inr?[['MakeMyTrip ↗',mmt],['Google Flights ↗',gf]]:[['Google Flights ↗',gf]]}
+  return[]}
+function carEach(e){const r=e.res.route;if(!r||!r.km)return null;const fuel=+e.fuel||0,kmpl=+e.kmpl||0,ppl=Math.max(1,+e.ppl||1);if(!fuel||!kmpl)return null;return r.km*(e.ret?2:1)/kmpl*fuel/ppl}
+const hrs=h=>h?(h<1?Math.round(h*60)+' min':(Math.round(h*10)/10)+' h'):'';
+function estCard(kind,title,body,each,links,addName){
+  return `<div class="card est"><div class="cat"><h3>${title}</h3><span class="num">${each!=null?money(each):''}</span></div>${body}
+  <div class="ebtns estb">${each!=null?`<button class="btn small" data-eadd="${kind}" data-ename="${esc(addName)}" data-eval="${Math.round(each)}">Add as option</button>`:''}${links.map(([l,u])=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}
+function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'one way',mul=e.ret?2:1,can=online();
+  if(e.fuel==null)e.fuel=(fr&&fr.petrol)||FUEL0[S.cur]||'';
+  let h=`<div class="shead"><h2 id="esH">Travel prices</h2><button class="x" data-eclose aria-label="Close">×</button></div>
+  <div class="card"><div class="row2e"><div><label for="eFrom">From</label><input id="eFrom" data-ef="from" value="${esc(e.from)}" placeholder="e.g. Pune" autocomplete="off"></div>
+  <div><label for="eTo">To</label><input id="eTo" data-ef="to" value="${esc(e.to)}" placeholder="e.g. Goa" autocomplete="off"></div></div>
+  <label class="chk"><input type="checkbox" data-ef="ret"${e.ret?' checked':''}> Return journey (price both ways)</label>
+  <p class="mute" style="margin:6px 0 10px">${S.from?`For ${esc(fmtD(S.from))}. `:'Add trip dates on the Plan tab for better prices. '}Prices are per person.</p>
+  ${can?`<button class="btn" id="eGo"${EB?' disabled':''}>${EB?'Searching…':(R.route||fr?'Search again':'Get estimates')}</button>`:`<p class="mute">Price estimates work in the Fair Share app and web app, not in this preview.</p>`}
+  ${e.err?`<p class="warnp">${esc(e.err)}</p>`:''}</div>`;
+  if(R.route){const r=R.route,each=carEach(e);
+    h+=estCard('car','By car (fuel)',`<p class="mute" style="margin:4px 0">${r.km.toLocaleString()} km${r.mins?' · about '+hrs(r.mins/60):''} each way, from Google Maps.</p>
+    <div class="row3e"><div><label for="eKm">Mileage km/l</label><input id="eKm" type="number" inputmode="decimal" min="1" data-ef="kmpl" value="${esc(e.kmpl)}"></div>
+    <div><label for="eFu">Fuel ${esc(S.cur)}/litre</label><input id="eFu" type="number" inputmode="decimal" min="0" data-ef="fuel" value="${esc(e.fuel)}"></div>
+    <div><label for="ePp">People in car</label><input id="ePp" type="number" inputmode="numeric" min="1" data-ef="ppl" value="${esc(e.ppl)}"></div></div>
+    <p class="mute" style="margin:8px 0 0">Fuel only, ${way}, split between ${e.ppl} ${+e.ppl===1?'person':'people'}. Tolls and parking not included.</p>`,each,estBook('car',e),'Car fuel')}
+  if(fr){[['train','Train'],['bus','Bus'],['flight','Flight']].forEach(([k,l])=>{const m=fr[k];
+    if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">No ${l.toLowerCase()} on this route, or no prices found.</p></div>`;return}
+    const each=(m.low+m.high)/2*mul;
+    h+=estCard(k,l+` <span class="badge">approx</span>`,`<p style="margin:4px 0"><b class="num">${money(m.low*mul)} to ${money(m.high*mul)}</b> <span class="mute">${way}</span></p>
+    <p class="mute" style="margin:0">${m.hours?'About '+hrs(m.hours)+' each way. ':''}${esc(m.note||'')}</p>`,each,estBook(k,e,m),l)});
+    h+=`<div class="card"><p class="mute" style="margin:0">Train, bus and flight prices come from a web search by AI${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They're a rough guide and can be wrong, so check the real price before you book. "Add as option" uses the middle of the range.</p>
+    ${fr.sources&&fr.sources.length?`<p class="mute estsrc" style="margin:8px 0 0">Sources: ${fr.sources.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||'link')}</a>`).join(' · ')}</p>`:''}
+    ${fr.suggest?`<iframe class="gsug" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">'+fr.suggest)}"></iframe>`:''}</div>`}
+  $('estInner').innerHTML=h}
+const ESTERR={auth:'Could not sign in. Check your internet and try again.',input:'Type where you start from and where you are going.',limit:'You have used today\'s free searches. Try again tomorrow.',noroute:'Google Maps found no driving route between these places.',parse:'The price search gave an unclear answer. Try again, or make the place names more specific.'};
+async function estCall(body){await sbInit();const{data,error}=await sb.functions.invoke('trip-estimates',{body});
+  if(error){let j=null;try{j=await error.context.json()}catch(x){}if(j&&j.error)return j;throw error}return data}
+function estErr(j){if(!j||!j.error)return'';if(j.error==='setup')return'Price estimates aren\'t switched on yet (setup missing: '+(j.what||'API keys')+').';
+  return ESTERR[j.error]||('Price search failed'+(j.detail?': '+j.detail:'.'))}
+async function runEst(){const e=estState();e.from=e.from.trim();e.to=e.to.trim();if(e.from.length<2||e.to.length<2){e.err=ESTERR.input;return renderEst()}
+  EB=1;e.err='';renderEst();
+  const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[];
+  const[r1,r2]=await Promise.allSettled([estCall({...q,kind:'route'}),estCall({...q,kind:'fares'})]);
+  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{if(r.status==='rejected'){errs.push(navigator.onLine===false?'You are offline.':'Price search failed: '+errMsg(r.reason));return}
+    const v=r.value;if(v&&v.error){errs.push(estErr(v));if(k==='route')e.res.route=null;return}e.res[k]=v;if(k==='fares'&&v.petrol)e.fuel=v.petrol});
+  e.err=[...new Set(errs)].join(' ');EB=null;save();renderEst()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-est]'))openEst()});
+$('estInner').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.eclose!=null){$('estSheet').classList.remove('on');return render()}
+  if(b.id==='eGo')return runEst();
+  if(d.eadd){let c=S.cats.find(isTravelCat);if(!c){c={n:'Getting there',u:'trip',o:[],s:0};S.cats.unshift(c)}
+    const v=c.u==='trip'?+d.eval:Math.round(+d.eval/mult(c)),name=d.ename+' (est.)',k=c.o.findIndex(o=>o[0]===name);
+    if(k>=0)c.o[k][1]=v;else{if(c.o.length===1&&!c.o[0][1]&&/^Option \d+$/.test(c.o[0][0]))c.o=[];c.o.push([name,v])}
+    toast(`Added ${name} to ${c.n}: ${money(+d.eval)} each`);save();if(ON())schedulePush()}});
+$('estInner').addEventListener('input',e=>{const t=e.target,k=t.dataset.ef;if(!k)return;const s=estState();
+  if(k==='ret')s.ret=t.checked;else if(k==='from'||k==='to')s[k]=t.value;else s[k]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);
+  save();if(k==='from'||k==='to')return;const y=$('estSheet').scrollTop,id=t.id;renderEst();$('estSheet').scrollTop=y;const n=id&&$(id);if(n&&n.type!=='checkbox'){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(x){}}});
 /* ---------- group ---------- */
 function inviteText(){const ph=D.invPhone||'both',L=inviteLink(),C=S.remote&&S.remote.code;
   let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
