@@ -218,6 +218,12 @@ a.btn{text-decoration:none;text-align:center}
 .tour .tskip{white-space:nowrap;background:none;border:0;color:var(--mute);font:600 14px Inter;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tour .btn{min-height:44px}
 @media(max-width:400px){.tour .tdots{display:none}}
+.bellbtn{position:relative}.bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:700 11px Inter;display:grid;place-items:center;padding:0 4px}.bdg.hide{display:none}
+.nrow{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}.nrow:last-child{border-bottom:0}.nrow .mute{font-size:13px}.nrow.new b:first-child::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px;vertical-align:middle}
+.remrow{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rembtns{display:flex;gap:8px;flex-wrap:wrap}.rembtns .btn{min-width:max-content;text-decoration:none}
+.todobar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid var(--lime);background:var(--card);color:var(--ink);font:600 14px Inter;text-align:left;cursor:pointer}.pushask{border-color:var(--lime)}
+@media(max-width:400px){header.top{gap:8px}header.top .logo{display:none}.tripbtn{padding:0 10px;flex:1 1 auto}#cur{padding-inline:8px 4px}}
+
 .estbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;min-height:44px;padding:0 14px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:var(--lt);font:600 15px Inter;cursor:pointer;text-align:left}
 .row2e,.row3e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row3e{grid-template-columns:repeat(3,minmax(0,1fr))}.row3e label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:12px 0 0;cursor:pointer}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--lime);flex:none}
@@ -232,6 +238,7 @@ a.btn{text-decoration:none;text-align:center}
   <header class="top">
     <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="16" rx="4" fill="var(--lime)"/><circle cx="2" cy="14" r="3" fill="var(--bg)"/><circle cx="26" cy="14" r="3" fill="var(--bg)"/><path d="M9 14l3 3 6-6" stroke="var(--lime-ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div>
     <button class="tripbtn" id="tripBtn" aria-label="Switch trip"><span id="tripBtnN"></span>▾</button>
+    <button class="themebtn bellbtn" id="bellBtn" aria-label="Reminders" title="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><span class="bdg hide" id="bellN"></span></button>
     <button class="themebtn helpbtn" id="helpBtn" aria-label="How Fair Share works (tutorial)" title="Tutorial">?</button>
     <button class="themebtn" id="themeBtn" aria-label="Theme"></button>
     <select id="cur" aria-label="Trip currency" style="width:auto;min-height:44px"></select>
@@ -250,6 +257,7 @@ a.btn{text-decoration:none;text-align:center}
 
   <main>
     <section id="v-plan">
+      <div id="todoBar"></div>
       <h2>Trip plan</h2>
       <div class="card">
         <label for="fName">Trip name</label><input id="fName">
@@ -357,6 +365,7 @@ a.btn{text-decoration:none;text-align:center}
 <div class="over" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="trH"><div class="inner" id="tripInner"></div></div>
 
 <div class="over" id="estSheet" role="dialog" aria-modal="true" aria-labelledby="esH"><div class="inner" id="estInner"></div></div>
+<div class="over" id="bellSheet" role="dialog" aria-modal="true" aria-labelledby="bnH"><div class="inner" id="bellInner"></div></div>
 <div class="over" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumH"><div class="inner" id="sumInner"></div></div>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-labelledby="wH"></div>
 <div id="tour" class="tour hide" role="dialog" aria-modal="true" aria-labelledby="tuH"><div class="tshade"></div><div class="tspot"></div><div class="tcard" id="tuCard"></div></div>
@@ -780,7 +789,7 @@ function renderCheck(){
     $('cHead').textContent='Waiting on the group';
     h=`<div class="card"><p>${k.length} of ${n} have locked in a budget.</p><div class="meter"><i style="width:${pct}%"></i></div>
     <p class="mute">The answer appears once everyone going has answered, so no one can work out a number from who answered last. People who can't go aren't counted.</p></div>
-    ${ON()?(v.t==='Checking…'?'<p class="mute">Checking with the group…</p>':'<p class="mute">Each friend enters their budget privately on their own phone.</p>'):'<button class="btn" data-go="group">Pass the phone round</button>'}`;
+    ${ON()?(v.t==='Checking…'?'<p class="mute">Checking with the group…</p>':'<p class="mute">Each friend enters their budget privately on their own phone.</p>'+(k.length<n?'<button class="btn ghost" data-bell>Remind the others</button>':'')):'<button class="btn" data-go="group">Pass the phone round</button>'}`;
   }else if(v.s==='ok'){
     if(isPooled(price)){$('cHead').textContent='Everyone can go, with pooling';
       $('cBody').innerHTML=`<div class="card"><p>At <b>${money(price)}</b> each, friends are covering each other. The top-ups are on the Spent tab as money to pay back.</p></div><button class="btn" data-go="spent">See who owes what</button>`;return}
@@ -844,6 +853,7 @@ function settleCard(st){
     let pay='';
     if(on){pay=to.upi?`<div class="upiapps">${UPI_APPS.map(ap=>`<a class="btn small ghost" href="${esc(upiHref(ap,to,a))}" data-upigo>${ap[1]}</a>`).join('')}</div><p class="mute" style="margin:4px 0 0">Pays ${esc(to.upi)} · <button class="linkbtn" data-copy="${esc(to.upi)}">Copy UPI ID</button>. Come back and tap Mark paid when it's done.</p>`
       :`<p class="mute" style="margin:4px 0 0">${esc(to.n)} hasn't added a UPI ID yet.${ON()?` Ask them to add it here on the Spent tab.`:''}</p>`}
+    if(ON()&&t===me)pay+=`<button class="linkbtn" style="margin-top:6px" data-bell>Remind ${esc(pname(f))}</button>`;
     return `<div class="settle"><span><b>${esc(pname(f))}</b> pays <b>${esc(pname(t))}</b> <span class="pos">${money2(a)}</span></span><button class="btn small ghost" data-settle="${esc(f)}|${esc(t)}|${a}">Mark paid</button>${pay?`<div style="grid-column:1/-1">${pay}</div>`:''}</div>`}).join('');
   return `<div class="card">${tog}${mine}${st.length?rows:'<p>Everyone is square.</p>'}<p class="mute">Debts are simplified so the group makes the fewest payments.${on?' Payments happen in your UPI app. Fair Share never sees your bank details.':''}</p></div>`}
 function upiField(p,label){const can=ON()?p.id===me:true;
@@ -1022,7 +1032,7 @@ const VIEWS=['plan','days','group','vote','check','spent'];
 function show(v){view=v;poolStage=0;pieSel=null;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));$('ticket').classList.toggle('hide',v==='spent');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
 function render(fromPull){$('cur').innerHTML=[...new Set([S.cur,...CURS])].map(c=>`<option${c===S.cur?' selected':''}>${c}</option>`).join('');renderTicket();
-  ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();save();if(ON()&&!fromPull)schedulePush()}
+  ({days:renderDays,plan:renderPlan,group:renderGroup,vote:renderVote,check:renderCheck,spent:renderSpent})[view]();try{renderTodoBar()}catch(e){}save();if(ON()&&!fromPull)schedulePush()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.querySelector('main').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let t;
@@ -1260,6 +1270,90 @@ $('welcome').addEventListener('click',e=>{const m=e.target.closest('[data-wmode]
 function hashJoin(){const m=location.hash.match(/^#join-([a-z0-9]+)$/i);if(m){joinPrefill=m[1].toLowerCase();if(ONLINE_OK){setTimeout(openWelcome,50);return}setTimeout(()=>{renderTrips();$('tripSheet').classList.add('on')},50)}}
 try{const sp=S&&daysToTrip()>0&&savePlan();if(sp&&sp.due&&D.svNudged!==today()){D.svNudged=today();setTimeout(()=>toast(`Saving day: put aside ${money(sp.monthly)} for ${S.name||'your trip'}`),1500)}}catch(e){}
 hashJoin();if(!joinPrefill&&ONLINE_OK&&D.sample&&!D.welcomed)setTimeout(openWelcome,50);addEventListener('hashchange',hashJoin);
+/* ---------- reminders + notifications ---------- */
+var inbox=[],inboxOk=null,inboxSeen=new Set(),inboxFirst=true,remList=[];
+function BRIDGE(){return !!(window.FSAndroid&&typeof FSAndroid.setInbox==='function')}
+const KIND_TAB={budget:'check',status:'group',vote:'vote',pay:'spent',upi:'spent',pool:'check',deposit:'group',other:'group',note:'group',nudge:'plan'};
+const ago=ts=>{const s=(Date.now()-ts)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const names=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function todos(){const t=S,out={mine:[],others:[]};if(!t)return out;const on=ON(),meP=on?t.people.find(p=>p.id===me):null,going=act();
+  if(meP&&meP.st!=='out'){
+    if(meP.b==null)out.mine.push({k:'budget',t:'Add your budget',s:'Private. The group only learns if the plan fits everyone.',go:'budget'});
+    if(!meP.st)out.mine.push({k:'status',t:'Say if you’re In, Maybe or Can’t',go:'group'});
+    t.polls.forEach(pl=>{if(!pl.opts.some(o=>o.v[me]))out.mine.push({k:'vote',t:`Vote: ${pl.q}`,go:'vote'})});
+    if(going.some(p=>p.consent)&&!meP.consent)out.mine.push({k:'pool',t:'Friends want to pool the budget',s:'Say if you agree on the Afford it? tab.',go:'check'})}
+  let st=[];try{st=settlements(balances())}catch(e){}
+  if(meP)st.filter(s=>s[0]===me).forEach(([f,to,a])=>out.mine.push({k:'pay',t:`Pay ${pname(to)} ${money2(a)}`,go:'spent'}));
+  const oth=p=>!on||p.id!==me;
+  const nb=going.filter(p=>p.b==null&&oth(p));if(nb.length)out.others.push({k:'budget',ids:nb.map(p=>p.id),t:`No budget yet: ${names(nb.map(p=>p.n))}`});
+  const na=t.people.filter(p=>!p.st&&oth(p));if(na.length)out.others.push({k:'status',ids:na.map(p=>p.id),t:`Haven’t said In, Maybe or Can’t: ${names(na.map(p=>p.n))}`});
+  t.polls.forEach(pl=>{const nv=going.filter(p=>oth(p)&&!pl.opts.some(o=>o.v[p.id]));if(nv.length&&nv.length<going.length)out.others.push({k:'vote',poll:pl.q,ids:nv.map(p=>p.id),t:`Not voted on “${pl.q}”: ${names(nv.map(p=>p.n))}`})});
+  st.filter(s=>on?s[1]===me:true).forEach(([f,to,a])=>out.others.push({k:'pay',ids:[f],to,amt:a,t:on?`${pname(f)} owes you ${money2(a)}`:`${pname(f)} owes ${pname(to)} ${money2(a)}`}));
+  return out}
+function remText(r,forWa){const trip=S.name||'our trip',who=forWa?names(r.ids.map(pname))+', ':'';
+  if(r.k==='budget')return `${who}please add your budget for ${trip} in Fair Share. It stays private: nobody sees your number, the app only tells us if the plan fits everyone.`;
+  if(r.k==='status')return `${who}are you In, Maybe or Can’t for ${trip}? Tap your answer in Fair Share.`;
+  if(r.k==='vote')return `${who}please vote on “${r.poll}” for ${trip} in Fair Share.`;
+  if(r.k==='pay'){const to=S.people.find(p=>p.id===r.to);return `${who}${ON()?'you owe me':'please pay '+pname(r.to)} ${money2(r.amt)} for ${trip}. Settle up on the Spent tab${to&&to.upi?` (UPI: ${to.upi})`:''}, then tap Mark paid.`}
+  return `${who}a reminder about ${trip} in Fair Share.`}
+function remRow(r,i){const wa='https://wa.me/?text='+encodeURIComponent(remText(r,true));
+  return `<div class="remrow"><span>${esc(r.t)}</span><span class="rembtns">${ON()?`<button class="btn small" data-remind="${i}">Remind</button>`:''}<a class="btn small ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></span></div>`}
+async function sendRemind(r,btn){if(!ON())return;if(btn){btn.disabled=true;btn.textContent='Sending…'}
+  try{await sbInit();const q=await sb.rpc('send_nudge',{t:S.remote.id,to_users:r.ids,kind:r.k,body:remText(r,false).replace(/^./,c=>c.toUpperCase())});if(q.error)throw q.error;
+    const n=q.data||0,who=names(r.ids.map(pname));toast(n?`Reminder sent to ${n===r.ids.length?who:n+' of them'}`:`You already reminded ${who} in the last 6 hours`);
+    if(btn){btn.textContent=n?'Sent':'Sent earlier'}}
+  catch(e){if(btn){btn.disabled=false;btn.textContent='Remind'}toast(/send_nudge/.test(String(e&&e.message))?'Reminders aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}}
+function pushCard(){if(!IN_APP)return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">${IS_ANDROID?'Install the Fair Share app to get reminders as notifications, even when the app is closed.':'Reminders from friends show here, on the bell, whenever you open Fair Share. Friends can also remind you on WhatsApp.'}</p>${IS_ANDROID?`<a class="btn small ghost" style="margin-top:8px" href="${esc(APK_URL)}">Get the Android app</a>`:''}</div>`;
+  if(!BRIDGE())return `<div class="card"><p class="mute" style="margin:0">Update the Fair Share app to get reminders as phone notifications.</p></div>`;
+  if(!D.trips.some(t=>t.remote))return `<div class="card"><p style="margin:0"><b>Phone notifications</b></p><p class="mute" style="margin:4px 0 0">Work for online trips. Share a trip from the Group tab, or join a friend’s trip.</p></div>`;
+  let st='off';try{st=FSAndroid.notifState()}catch(e){}
+  const on=D.pushOn&&st==='on';
+  return `<div class="card"><div class="upitog" style="border:0;padding:0"><span><b>Phone notifications</b><span class="mute">${on?'On. Fair Share checks about every 30 minutes for reminders, announcements and new expenses.':D.pushOn&&st==='blocked'?'Notifications are blocked for Fair Share in your phone settings.':'Get reminders even when the app is closed.'}</span></span><button class="sw" role="switch" aria-checked="${on}" data-pushsw aria-label="Phone notifications"><i></i></button></div>
+   ${D.pushOn&&st==='blocked'?'<button class="btn small ghost" style="margin-top:10px" data-pushset>Open notification settings</button>':''}</div>`}
+async function setPush(want){if(!BRIDGE())return;
+  if(!want){D.pushOn=false;save();try{FSAndroid.setInbox('','','')}catch(e){}return renderBell()}
+  try{await sbInit();const r=await sb.rpc('inbox_key');if(r.error)throw r.error;D.pushOn=true;D.pushAsk=1;save();FSAndroid.setInbox(r.data,SB_URL,SB_KEY);FSAndroid.askPermission()}
+  catch(e){toast(/inbox_key/.test(String(e&&e.message))?'Notifications aren’t set up on the server yet. Ask the trip owner to run reminders.sql.':errMsg(e))}renderBell();renderTodoBar()}
+window.fsNotifResult=s=>{if(s!=='on'&&D.pushOn)toast('Notifications are off for Fair Share. Turn them on in phone settings.');renderBell()};
+function renderBell(){const box=$('bellInner');if(!box)return;const td=todos();remList=td.others;
+  const ns=inbox.slice(0,30).map(n=>`<button class="nrow${n.seen_at?'':' new'}" data-nopen="${esc(n.trip_id)}|${esc(n.kind)}"><span><b>${esc(n.from_name)}</b> <span class="mute">· ${esc(n.trip_name||'Trip')} · ${ago(Date.parse(n.created_at))}</span></span><span>${esc(n.body)}</span></button>`).join('');
+  box.innerHTML=`<div class="shead"><h2 id="bnH">Reminders${S.name?`<span class="mute" style="display:block;font-size:14px;font-weight:500">${esc(S.name)}</span>`:''}</h2><button class="x" data-bclose aria-label="Close">×</button></div>
+   ${ON()?`<h2>Your to-dos</h2><div class="card">${td.mine.length?td.mine.map(m=>`<button class="nrow todo" data-todo="${m.go}"><b>${esc(m.t)}</b>${m.s?`<span class="mute">${esc(m.s)}</span>`:''}</button>`).join(''):'<p class="mute" style="margin:0">Nothing for you to do right now.</p>'}</div>`:''}
+   <h2>Waiting on friends</h2><div class="card">${td.others.length?td.others.map(remRow).join(''):'<p class="mute" style="margin:0">Nobody. Everyone is up to date.</p>'}
+   <p class="mute" style="margin:8px 0 0">${ON()?'Remind sends a nudge to their Fair Share app (once every 6 hours at most). WhatsApp opens a ready-made message.':'This trip isn’t online, so reminders go by WhatsApp. Share it from the Group tab to send reminders in the app.'}</p></div>
+   ${ns?`<h2>From friends</h2><div class="card">${ns}</div>`:''}
+   <h2>Notifications</h2>${pushCard()}`}
+function openBell(){renderBell();$('bellSheet').classList.add('on');$('bellSheet').scrollTop=0;loadInbox(true)}
+function renderTodoBar(){const el=$('todoBar');if(!el)return;const td=todos(),mine=td.mine.length,oth=td.others.length,unseen=inbox.filter(n=>!n.seen_at).length;
+  const cnt=mine+unseen;$('bellN').textContent=cnt>9?'9+':cnt;$('bellN').classList.toggle('hide',!cnt);$('bellBtn').setAttribute('aria-label',`Reminders${cnt?`, ${cnt} new`:''}`);
+  const ask=IN_APP&&BRIDGE()&&ON()&&!D.pushOn&&!D.pushAsk;
+  el.innerHTML=(ask?`<div class="card pushask"><p style="margin:0"><b>Get reminders on this phone?</b></p><p class="mute" style="margin:4px 0 8px">When a friend nudges you, the admin posts an announcement or someone adds an expense with you in it.</p><div class="ebtns" style="margin:0"><button class="btn small ghost" data-pushno>Not now</button><button class="btn small" data-pushyes>Turn on</button></div></div>`:'')
+   +(mine||oth||unseen?`<button class="todobar" data-bell><span>${[unseen?`${unseen} new reminder${unseen>1?'s':''}`:'',mine?`${mine} thing${mine>1?'s':''} for you`:'',oth?`${oth} waiting on friends`:''].filter(Boolean).join(' · ')}</span><span aria-hidden="true">›</span></button>`:'')}
+async function loadInbox(markSeen){if(!online()||!D.trips.some(t=>t.remote))return;
+  try{await sbInit();const r=await sb.rpc('my_nudges');if(r.error)throw r.error;inboxOk=true;
+    const fresh=(r.data||[]).filter(n=>!n.seen_at&&!inboxSeen.has(n.id));(r.data||[]).forEach(n=>inboxSeen.add(n.id));
+    if(!inboxFirst&&fresh.length&&!$('bellSheet').classList.contains('on'))toast(`${fresh[0].from_name}: ${fresh[0].body}`);inboxFirst=false;
+    inbox=r.data||[];if(markSeen&&inbox.some(n=>!n.seen_at)){await sb.rpc('mark_nudges_seen');setTimeout(()=>{inbox.forEach(n=>n.seen_at=n.seen_at||new Date().toISOString());renderTodoBar()},4000)}}
+  catch(e){inboxOk=false}
+  renderTodoBar();if($('bellSheet').classList.contains('on'))renderBell()}
+function hashOpen(){const m=location.hash.match(/^#open-([0-9a-f-]{36})-([a-z]+)$/i);if(!m)return;history.replaceState(null,'',location.pathname);
+  const t=D.trips.find(x=>x.remote&&x.remote.id===m[1]);if(t){if(S!==t)openTrip(t);show(KIND_TAB[m[2]]||'plan')}setTimeout(openBell,t?400:50)}
+$('bellBtn').addEventListener('click',openBell);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-bell],[data-bclose],[data-remind],[data-nopen],[data-todo],[data-pushsw],[data-pushset],[data-pushyes],[data-pushno]');if(!t)return;const d=t.dataset;
+  if(d.bell!=null)return openBell();
+  if(d.bclose!=null){$('bellSheet').classList.remove('on');return renderTodoBar()}
+  if(d.remind!=null){const r=remList[+d.remind];if(r)sendRemind(r,t);return}
+  if(d.todo){$('bellSheet').classList.remove('on');if(d.todo==='budget'){const i=S.people.findIndex(p=>p.id===me);show('group');const b=document.querySelector(`[data-p="${i}"]`);if(b)b.click();return}return show(d.todo)}
+  if(d.nopen){const[id,k]=d.nopen.split('|'),tr=D.trips.find(x=>x.remote&&x.remote.id===id);$('bellSheet').classList.remove('on');if(tr){if(S!==tr)openTrip(tr);show(KIND_TAB[k]||'plan')}else toast('That trip isn’t on this device yet.');return}
+  if(d.pushsw!=null)return setPush(t.getAttribute('aria-checked')!=='true');
+  if(d.pushset!=null){try{FSAndroid.openNotifSettings()}catch(e){}return}
+  if(d.pushyes!=null)return setPush(true);
+  if(d.pushno!=null){D.pushAsk=1;save();return renderTodoBar()}});
+setInterval(()=>{if(!document.hidden)loadInbox()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadInbox();if(BRIDGE()&&$('bellSheet').classList.contains('on'))renderBell()}});
+addEventListener('hashchange',hashOpen);
+setTimeout(()=>{hashOpen();loadInbox();if(BRIDGE()&&D.pushOn)(async()=>{try{await sbInit();const r=await sb.rpc('inbox_key');if(!r.error&&r.data)FSAndroid.setInbox(r.data,SB_URL,SB_KEY)}catch(e){}})()},600);
+renderTodoBar();
 /* ---------- tutorial tour ---------- */
 const TOUR=[
  {mid:1,h:'Quick tour?',p:'See how Fair Share works in about 30 seconds. You can skip it now and replay it any time from the ? button at the top.'},
