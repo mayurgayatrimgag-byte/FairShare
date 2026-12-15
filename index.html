@@ -662,7 +662,7 @@ async function runEst(){const e=estState();e.from=e.from.trim();e.to=e.to.trim()
   EB=1;e.err='';renderEst();
   const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[];
   const[r1,r2]=await Promise.allSettled([estCall({...q,kind:'route'}),estCall({...q,kind:'fares'})]);
-  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{if(r.status==='rejected'){errs.push(navigator.onLine===false?'You are offline.':'Price search failed: '+errMsg(r.reason));return}
+  [[r1,'route'],[r2,'fares']].forEach(([r,k])=>{if(r.status==='rejected'){errs.push(navigator.onLine===false?'You are offline.':/Failed to send a request/i.test(errMsg(r.reason))?'Price estimates aren\'t set up on the server yet (the trip-estimates function isn\'t deployed), or your internet dropped.':'Price search failed: '+errMsg(r.reason));return}
     const v=r.value;if(v&&v.error){errs.push(estErr(v));if(k==='route')e.res.route=null;return}e.res[k]=v;if(k==='fares'&&v.petrol)e.fuel=v.petrol});
   e.err=[...new Set(errs)].join(' ');EB=null;save();renderEst()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-est]'))openEst()});
