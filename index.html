@@ -39,8 +39,8 @@
 table.tot{width:100%;border-collapse:collapse;font-size:15px}.tot th,.tot td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .tot th:first-child,.tot td:first-child{text-align:left;white-space:normal}.tot th{font:600 13px Inter;color:var(--mute)}.tot tr:last-child td{border-bottom:0;font-weight:800;color:var(--lt)}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
-.sw{min-height:64px;border-radius:16px;border:2px solid var(--line2);cursor:pointer;display:grid;place-items:end start;padding:8px;font:600 13px Inter;color:#111}
-.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.swc{min-height:56px;min-width:0;border-radius:16px;border:2px solid var(--line2);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font:600 13px Inter;color:#111;overflow-wrap:anywhere}
+.swc[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .custom{display:flex;align-items:center;gap:12px;margin-top:12px}.custom input[type=color]{width:64px;height:48px;padding:2px;border-radius:12px;cursor:pointer}
 .preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 *{box-sizing:border-box;min-width:0}
@@ -1228,7 +1228,7 @@ function applyTheme(){setTimeout(()=>{try{if(view==='spent')renderSpent()}catch(
 function renderLook(){const t=D.theme||'dark',acc=(D.accent||'#ccff00').toLowerCase();
   $('lookInner').innerHTML=`<div class="shead"><h2 id="lkH">Look</h2><button class="x" data-lclose aria-label="Close">×</button></div>
   <div class="card"><label>Theme</label><div class="seg" role="group">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([k,l])=>`<button data-th="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div><p class="mute">Auto follows your phone's light or dark setting.</p></div>
-  <div class="card"><label>Colour</label><div class="swatches">${PRESETS.map(([n,c])=>`<button class="sw" data-acc="${c}" style="background:${c};color:${contrast(hx(c),[0,0,0])>=contrast(hx(c),[255,255,255])?'#111':'#fff'}" aria-pressed="${acc===c}">${n}</button>`).join('')}</div>
+  <div class="card"><label>Colour</label><div class="swatches">${PRESETS.map(([n,c])=>`<button class="swc" data-acc="${c}" style="background:${c};color:${contrast(hx(c),[0,0,0])>=contrast(hx(c),[255,255,255])?'#111':'#fff'}" aria-pressed="${acc===c}">${n}</button>`).join('')}</div>
    <div class="custom"><input type="color" id="accPick" value="${esc(acc)}" aria-label="Pick any colour"><span>Any colour you like</span></div>
    <div class="preview"><button class="btn small">Button</button><span class="chip" aria-pressed="true" style="display:inline-flex;align-items:center">Selected</span><span class="num" style="font-size:28px;color:var(--lt);font-weight:800">${esc(S.cur)}568</span></div>
    <p class="mute">Text in your colour is automatically adjusted so it stays readable.</p></div>`}
@@ -1237,7 +1237,7 @@ $('lookInner').addEventListener('click',e=>{const b=e.target.closest('button');i
   if(d.lclose!=null)return $('lookSheet').classList.remove('on');
   if(d.th){D.theme=d.th;applyTheme();save();renderLook()}
   if(d.acc){D.accent=d.acc;applyTheme();save();renderLook()}});
-$('lookInner').addEventListener('input',e=>{if(e.target.id==='accPick'){D.accent=e.target.value.toLowerCase();applyTheme();save();document.querySelectorAll('#lookInner .sw').forEach(s=>s.setAttribute('aria-pressed',s.dataset.acc===D.accent))}});
+$('lookInner').addEventListener('input',e=>{if(e.target.id==='accPick'){D.accent=e.target.value.toLowerCase();applyTheme();save();document.querySelectorAll('#lookInner .swc').forEach(s=>s.setAttribute('aria-pressed',s.dataset.acc===D.accent))}});
 mq.addEventListener&&mq.addEventListener('change',()=>{if(D.theme==='auto')applyTheme()});
 applyTheme();
 render();
