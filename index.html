@@ -647,9 +647,9 @@ function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'o
   if(fr){[['train','Train'],['bus','Bus'],['flight','Flight']].forEach(([k,l])=>{const m=fr[k];
     if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">${fr.basis==='distance'&&k==='flight'?'Too short a trip for flying.':'No '+l.toLowerCase()+' on this route, or no prices found.'}</p></div>`;return}
     const each=(m.low+m.high)/2*mul;
-    h+=estCard(k,l+` <span class="badge">approx</span>`,`<p style="margin:4px 0"><b class="num">${money(m.low*mul)} to ${money(m.high*mul)}</b> <span class="mute">${way}</span></p>
+    h+=estCard(k,l+` <span class="badge">approx</span>`,`<p style="margin:4px 0"><b class="num">${money(m.low*mul)} to ${money(m.high*mul)}</b> <span class="mute">${e.ret?'return, both ways':'one way'}</span></p>
     <p class="mute" style="margin:0">${m.hours?'About '+hrs(m.hours)+' each way. ':''}${esc(m.note||'')}</p>`,each,estBook(k,e,m),l)});
-    h+=`<div class="card"><p class="mute" style="margin:0">${fr.basis==='distance'?'Train, bus and flight prices are worked out from the road distance using typical fares per km. They\'re a rough guide, so check the real price before you book.':`Train, bus and flight prices come from ${fr.grounded===false?'AI, without a live web search,':'a web search by AI'}${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They\'re a rough guide and can be wrong, so check the real price before you book.`} "Add as option" uses the middle of the range.</p>
+    h+=`<div class="card"><p class="mute" style="margin:0">${fr.basis==='distance'?'Train, bus and flight prices are worked out from the road distance using typical fares per km. '+(fr.why?'Raised for '+esc(fr.why)+'. ':'')+'They\'re a rough guide, so check the real price before you book.':`Train, bus and flight prices come from ${fr.grounded===false?'AI, without a live web search,':'a web search by AI'}${fr.at?' on '+esc(new Date(fr.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})):''}. They\'re a rough guide and can be wrong, so check the real price before you book.`} "Add as option" uses the middle of the range.</p>
     ${fr.sources&&fr.sources.length?`<p class="mute estsrc" style="margin:8px 0 0">Sources: ${fr.sources.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||'link')}</a>`).join(' · ')}</p>`:''}
     ${fr.suggest?`<iframe class="gsug" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">'+fr.suggest)}"></iframe>`:''}</div>`}
   $('estInner').innerHTML=h}
@@ -660,11 +660,17 @@ function estErr(j){if(!j||!j.error)return'';if(j.error==='setup')return'Price es
   return ESTERR[j.error]||('Price search failed'+(j.detail?': '+j.detail:'.'))}
 // Typical Indian fares per km (one way, per adult, in ₹): train sleeper to AC 3-tier, bus ordinary to AC sleeper, economy flight.
 const INR_PER={'₹':1,'$':85,'€':92,'£':108,'¥':0.57,'฿':2.5,'AED':23};
-function fareByKm(km){const r=INR_PER[S.cur]||1,c=v=>Math.round(v/r/(r>=50?1:10))*(r>=50?1:10),h=v=>Math.round(v*2)/2;
-  return{basis:'distance',at:new Date().toISOString(),petrol:null,
+function fareMult(){const d=S.from?new Date(S.from+'T00:00'):null;if(!d)return{f:1,b:1,why:''};
+  const days=Math.round((d-new Date(today()+'T00:00'))/864e5),m=d.getMonth()+1,dd=d.getDate();
+  const peak=(m===12&&dd>=20)||(m===1&&dd<=3),busy=peak||(m===10||m===11)||(m>=4&&m<=6)||(m===12);
+  const soon=days<7?1.6:days<21?1.4:days<45?1.15:1;const why=[peak?'New Year peak dates':busy?'holiday season':'',days<21?'booking less than 3 weeks ahead':''].filter(Boolean).join(' and ');
+  return{f:(peak?2:busy?1.2:1)*soon,b:peak?1.5:busy?1.15:1,why}}
+function fareByKm(km){const r=INR_PER[S.cur]||1,c=v=>Math.round(v/r/(r>=50?1:10))*(r>=50?1:10),h=v=>Math.round(v*2)/2,M=fareMult();
+  const fl=(1800+2*km)*M.f*(M.f>1?1.2:1),fh=(3500+4.5*km)*M.f;
+  return{basis:'distance',why:M.why,at:new Date().toISOString(),petrol:null,
     train:km>=40?{low:c(0.45*km+50),high:c(1.2*km+100),hours:h(km/55),note:'Sleeper to AC 3-tier, if a train runs on this route'}:null,
-    bus:{low:c(1.3*km),high:c(2.8*km),hours:h(km/50),note:'Ordinary seater to AC sleeper'},
-    flight:km>=350?{low:c(1800+2*km),high:c(3500+4.5*km),hours:h(1+km/700),note:'Economy, if there are airports nearby'}:null}}
+    bus:{low:c(1.3*km),high:c(2.8*km*M.b),hours:h(km/50),note:'Ordinary seater to AC sleeper'},
+    flight:km>=350?{low:c(Math.min(fl,fh*0.85)),high:c(fh),hours:h(1+km/700),note:'Economy, if there are airports nearby'}:null}}
 async function runEst(){const e=estState();e.from=e.from.trim();e.to=e.to.trim();if(e.from.length<2||e.to.length<2){e.err=ESTERR.input;return renderEst()}
   EB=1;e.err='';renderEst();
   const q={from:e.from,to:e.to,date:S.from||'',cur:S.cur};let errs=[],ferr=[];
