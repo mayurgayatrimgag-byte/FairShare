@@ -82,7 +82,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
   select i.key into k from inbox_keys i where i.person_uid = me();
   if k is null then
-    k := encode(gen_random_bytes(24), 'hex');
+    k := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');   -- 64 random hex characters
     insert into inbox_keys(person_uid, key) values (me(), k) on conflict (person_uid) do nothing;
     select i.key into k from inbox_keys i where i.person_uid = me();
   end if;
