@@ -613,7 +613,7 @@ function tidy(){S.cats.forEach(c=>{if(!c.n.trim())c.n='Other cost';c.o.forEach((
 const isTravelCat=c=>/getting there|travel|transport|flight|train|bus|journey/i.test(c.n);
 const FUEL0={'₹':105,'$':1,'€':1.7,'£':1.4,'¥':175,'฿':38,'AED':2.8};
 let EB=null;// busy flag
-function estState(){const e=S.est=S.est||{};e.from=e.from||'';e.to=e.to||S.name||'';if(e.ret==null)e.ret=true;e.kmpl=e.kmpl||15;e.ppl=e.ppl||Math.max(1,Math.min(5,act().length||4));e.res=e.res||{};return e}
+function estState(){const e=S.est=S.est||{};e.from=e.from||'';e.to=e.to||S.name||'';if(e.ret==null)e.ret=true;if(e.kmpl==null)e.kmpl=15;if(e.ppl==null)e.ppl=Math.max(1,Math.min(5,act().length||4));e.res=e.res||{};return e}
 function openEst(){estState();renderEst();$('estSheet').classList.add('on');$('estSheet').scrollTop=0}
 function estBook(kind,e,r){const f=encodeURIComponent(e.from),t=encodeURIComponent(e.to),inr=S.cur==='₹';
   if(kind==='car')return[['Maps ↗',`https://www.google.com/maps/dir/?api=1&origin=${f}&destination=${t}&travelmode=driving`]];
@@ -627,8 +627,8 @@ function estBook(kind,e,r){const f=encodeURIComponent(e.from),t=encodeURICompone
 function carEach(e){const r=e.res.route;if(!r||!r.km)return null;const fuel=+e.fuel||0,kmpl=+e.kmpl||0,ppl=Math.max(1,+e.ppl||1);if(!fuel||!kmpl)return null;return r.km*(e.ret?2:1)/kmpl*fuel/ppl}
 const hrs=h=>h?(h<1?Math.round(h*60)+' min':(Math.round(h*10)/10)+' h'):'';
 function estCard(kind,title,body,each,links,addName){
-  return `<div class="card est"><div class="cat"><h3>${title}</h3><span class="num">${each!=null?money(each):''}</span></div>${body}
-  <div class="ebtns estb">${each!=null?`<button class="btn small" data-eadd="${kind}" data-ename="${esc(addName)}" data-eval="${Math.round(each)}">Add as option</button>`:''}${links.map(([l,u])=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}
+  return `<div class="card est"><div class="cat"><h3>${title}</h3><span class="num" id="eEach-${kind}">${each!=null?money(each):''}</span></div>${body}
+  <div class="ebtns estb">${each!=null||kind==='car'?`<button class="btn small" id="eAdd-${kind}"${each==null?' disabled':''} data-eadd="${kind}" data-ename="${esc(addName)}" data-eval="${Math.round(each||0)}">Add as option</button>`:''}${links.map(([l,u])=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}
 function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'one way',mul=e.ret?2:1,can=online();
   if(e.fuel==null)e.fuel=(fr&&fr.petrol)||FUEL0[S.cur]||'';
   let h=`<div class="shead"><h2 id="esH">Travel prices</h2><button class="x" data-eclose aria-label="Close">×</button></div>
@@ -643,7 +643,7 @@ function renderEst(){const e=estState(),R=e.res,fr=R.fares,way=e.ret?'return':'o
     <div class="row3e"><div><label for="eKm">Mileage km/l</label><input id="eKm" type="number" inputmode="decimal" min="1" data-ef="kmpl" value="${esc(e.kmpl)}"></div>
     <div><label for="eFu">Fuel ${esc(S.cur)}/litre</label><input id="eFu" type="number" inputmode="decimal" min="0" data-ef="fuel" value="${esc(e.fuel)}"></div>
     <div><label for="ePp">People in car</label><input id="ePp" type="number" inputmode="numeric" min="1" data-ef="ppl" value="${esc(e.ppl)}"></div></div>
-    <p class="mute" style="margin:8px 0 0">Fuel only, ${way}, split between ${e.ppl} ${+e.ppl===1?'person':'people'}. Tolls and parking not included.</p>`,each,estBook('car',e),'Car fuel')}
+    <p class="mute" style="margin:8px 0 0" id="eCarNote">Fuel only, ${way}, split between ${Math.max(1,+e.ppl||1)} ${Math.max(1,+e.ppl||1)===1?'person':'people'}. Tolls and parking not included.</p>`,each,estBook('car',e),'Car fuel')}
   if(fr){[['train','Train'],['bus','Bus'],['flight','Flight']].forEach(([k,l])=>{const m=fr[k];
     if(!m){h+=`<div class="card est"><div class="cat"><h3>${l}</h3><span class="mute">Not found</span></div><p class="mute" style="margin:4px 0 0">${fr.basis==='distance'&&k==='flight'?'Too short a trip for flying.':'No '+l.toLowerCase()+' on this route, or no prices found.'}</p></div>`;return}
     const each=(m.low+m.high)/2*mul;
@@ -690,7 +690,11 @@ $('estInner').addEventListener('click',e=>{const b=e.target.closest('button');if
     toast(`Added ${name} to ${c.n}: ${money(+d.eval)} each`);save();if(ON())schedulePush()}});
 $('estInner').addEventListener('input',e=>{const t=e.target,k=t.dataset.ef;if(!k)return;const s=estState();
   if(k==='ret')s.ret=t.checked;else if(k==='from'||k==='to')s[k]=t.value;else s[k]=t.value===''?'':Math.max(0,parseFloat(t.value)||0);
-  save();if(k==='from'||k==='to')return;const y=$('estSheet').scrollTop,id=t.id;renderEst();$('estSheet').scrollTop=y;const n=id&&$(id);if(n&&n.type!=='checkbox'){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(x){}}});
+  save();if(k==='from'||k==='to')return;if(k==='ret'){const y=$('estSheet').scrollTop;renderEst();$('estSheet').scrollTop=y;return}
+  // Car numbers: update in place so typing isn't interrupted.
+  const each=carEach(s),n=Math.max(1,+s.ppl||1),el=$('eEach-car'),ab=$('eAdd-car'),nt=$('eCarNote');
+  if(el)el.textContent=each!=null?money(each):'';if(ab){ab.disabled=each==null;ab.dataset.eval=Math.round(each||0)}
+  if(nt)nt.textContent=`Fuel only, ${s.ret?'return':'one way'}, split between ${n} ${n===1?'person':'people'}. Tolls and parking not included.`});
 /* ---------- group ---------- */
 function inviteText(){const ph=D.invPhone||'both',L=inviteLink(),C=S.remote&&S.remote.code;
   let t=`Join our trip "${S.name||'Trip'}"${S.from&&S.to?` (${fmtD(S.from)} to ${fmtD(S.to)})`:''} on Fair Share. Plan: ${money(costOf(cur()))} each. Tell me if you're In, Maybe or Can't`;
